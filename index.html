@@ -215,7 +215,13 @@ code{font-family:var(--ff-mono);font-size:.85em;background:var(--panel2);padding
 .day.sel .ind i{background:var(--ink)}
 .cal-sum{font-size:.78rem;margin-top:.7rem;display:flex;gap:.9rem;flex-wrap:wrap}
 .ed-head{display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem}
-.ed-date{flex:1;min-width:0}
+.ed-date{flex:1;min-width:0;position:relative;cursor:pointer;border-radius:10px;padding:.15rem .35rem;margin:-.15rem -.35rem}
+.ed-date:hover,.ed-date:focus-within{background:var(--panel2)}
+.ed-date .jump-ico{font-size:.85em;opacity:.7;margin-left:.3rem}
+.ed-date input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px}
+.ed-date input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0}
+.mem .mem-tags,.hcard .htags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.35rem}
+.tagc{display:inline-block;font-size:.72rem;font-weight:700;padding:.1rem .5rem;border-radius:999px;background:color-mix(in srgb,var(--accent) 18%,var(--panel2));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));color:var(--text)}
 .ed-date b{display:block;font-family:var(--ff-head);font-size:1.05rem;line-height:1.2}
 .mood-row{display:flex;align-items:center;gap:.4rem;margin-bottom:.7rem}
 .mood-row .muted{margin-right:.3rem;font-size:.82rem}
@@ -265,6 +271,13 @@ textarea.en-text{width:100%;min-height:170px;resize:vertical;background:var(--pa
 /* ── HISTORIAL ── */
 .hist-bar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
 .hist-bar input{flex:1;min-width:200px}
+.tag-bar{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:-.3rem 0 1rem}
+.tag-bar .tb-l{font-size:.8rem;color:var(--dim);font-weight:700;margin-right:.2rem}
+.tag-bar button{font-size:.8rem;font-weight:700;padding:.3rem .7rem;border-radius:999px;background:var(--panel2);border:1px solid var(--border);color:var(--text)}
+.tag-bar button small{color:var(--dim);font-weight:600;margin-left:.25rem}
+.tag-bar button[aria-pressed="true"]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.tag-bar button[aria-pressed="true"] small{color:var(--ink)}
+.hist-count{font-size:.8rem;color:var(--dim);margin:-.4rem 0 .8rem}
 .hlist{display:grid;gap:.7rem;grid-template-columns:minmax(0,1fr)}
 @media (min-width:1000px){.hlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hcard{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:.8rem 1rem;box-shadow:var(--shadow)}
@@ -387,7 +400,7 @@ body.typing{padding-bottom:0}
             <div class="card" id="edCard">
               <div class="ed-head">
                 <button class="ib" id="dayPrev" aria-label="Día anterior">‹</button>
-                <div class="ed-date"><b id="edDate"></b><span class="muted sm" id="edSub"></span></div>
+                <div class="ed-date" title="Toca para elegir una fecha"><b><span id="edDate"></span><span class="jump-ico" aria-hidden="true">📆</span></b><span class="muted sm" id="edSub"></span><input type="date" id="dayJump" aria-label="Ir a una fecha"></div>
                 <button class="ib" id="dayNext" aria-label="Día siguiente">›</button>
                 <button class="btn sm" id="dayToday">Hoy</button>
                 <button class="btn sm only-small" id="calToggle" aria-label="Mostrar calendario">📅</button>
@@ -413,6 +426,7 @@ body.typing{padding-bottom:0}
                 <span class="muted sm only-wide">Ctrl+S guardar · Alt+←/→ cambiar de día</span>
               </div>
             </div>
+            <div class="card" id="edMemCard" hidden style="margin-top:1rem"><h2>📜 Este día en otros años</h2><div class="muted sm" style="margin:-.3rem 0 .6rem">Toca un recuerdo para abrirlo.</div><div id="edMem"></div></div>
           </div>
         </div>
       </section>
@@ -420,7 +434,7 @@ body.typing{padding-bottom:0}
       <!-- ═════ HISTORIAL ═════ -->
       <section class="view" id="view-historial">
         <div class="hist-bar">
-          <input type="search" id="histQ" placeholder="Buscar en tus entradas…" aria-label="Buscar">
+          <input type="search" id="histQ" placeholder="Buscar palabras o #tema…" aria-label="Buscar">
           <div class="seg" id="histFilter" role="group" aria-label="Filtro">
             <button data-f="all" aria-pressed="true">Todo</button>
             <button data-f="text" aria-pressed="false">Con texto</button>
@@ -431,6 +445,8 @@ body.typing{padding-bottom:0}
             <button data-m="gallery" aria-pressed="false">Galería</button>
           </div>
         </div>
+        <div class="tag-bar" id="histTags"></div>
+        <div class="hist-count" id="histCount"></div>
         <div id="histBody"></div>
         <div style="text-align:center;margin-top:1rem"><button class="btn" id="histMore" hidden>Cargar más</button></div>
       </section>
@@ -688,7 +704,7 @@ const S = {
   view: 'yo', today: todayKey(), sel: todayKey(),
   calY: 0, calM: 0,
   stats: null,
-  hist: { q: '', filter: 'all', mode: 'list', limit: 30 },
+  hist: { q: '', filter: 'all', mode: 'list', limit: 30, tag: '' },
   syncing: false, syncAgain: false, syncTimer: null, warnedRejected: false,
   hub: { cursor: 0, curMis: 0, mis: { defs: [], hechas: {}, sembrado: false }, lastOk: 0, sucias: new Set(), mark: {}, dias: {}, comidas: {}, bonus: {}, msg: '', busy: false, again: false, timer: null }
 };
@@ -1766,16 +1782,9 @@ function renderYo() {
   heat.innerHTML = `<div class="g">${cells}</div>`;
   heat.scrollLeft = heat.scrollWidth;
 
-  const md = S.today.slice(5), mem = liveEntries().filter(x => x.date.slice(5) === md && x.date < S.today && isWritten(x)).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.at - b.at));
+  const mem = sameDayOtherYears(S.today, true);
   $('#yoMemCard').hidden = !mem.length;
-  const box = $('#yoMem'); box.textContent = '';
-  for (const x of mem.slice(0, 4)) {
-    const yrs = Number(S.today.slice(0, 4)) - Number(x.date.slice(0, 4));
-    const b = document.createElement('button'); b.className = 'mem'; b.dataset.d = x.date; b.dataset.id = x.id;
-    const h = document.createElement('b'); h.textContent = `Hace ${yrs} ${plural(yrs, 'año', 'años')} · ${fmtShort(x.date)} · ${fmtTime(x.at)}`;
-    const p = document.createElement('p'); p.textContent = hasText(x) ? x.text.trim() : '📷 Recuerdo con fotos o videos';
-    b.append(h, p); box.append(b);
-  }
+  renderMemList($('#yoMem'), mem, S.today, 4);
   $('#yoAch').innerHTML = st.ach.map(a => `<div class="${a.on ? 'on' : ''}" title="${esc(a.d)}"><div class="ai">${a.i}</div><b>${esc(a.t)}</b><small>${esc(a.d)}</small></div>`).join('');
 }
 
@@ -1816,6 +1825,7 @@ function renderSaveState(txt) {
 function renderEditorMeta() {
   const diff = dayNum(S.sel) - dayNum(S.today), d = getDay(S.sel);
   $('#edDate').textContent = fmtLong(S.sel);
+  { const j = $('#dayJump'); if (j && document.activeElement !== j) j.value = S.sel; }
   const n = dayEntries(S.sel).filter(isWritten).length;
   $('#edSub').textContent = (diff === 0 ? 'Hoy' : diff === -1 ? 'Ayer' : diff === 1 ? 'Mañana' : diff < 0 ? `Hace ${-diff} días` : `Dentro de ${diff} días`) + (n ? ` · ${n} ${plural(n, 'entrada', 'entradas')}` : '');
   $('#pillBtn').setAttribute('aria-pressed', String(d.pill));
@@ -1892,7 +1902,7 @@ function buildEntryCard(e) {
       <button type="button" role="radio" data-m="4" aria-label="Bien" aria-checked="false">🙂</button>
       <button type="button" role="radio" data-m="5" aria-label="Muy bien" aria-checked="false">😄</button>
     </div>
-    <textarea class="en-text" placeholder="¿Qué pasó?" spellcheck="true" aria-label="Texto de la entrada"></textarea>
+    <textarea class="en-text" placeholder="¿Qué pasó? (escribe #tema para agrupar tus entradas)" spellcheck="true" aria-label="Texto de la entrada"></textarea>
     <div class="ed-meta"><span class="en-words"></span></div>
     <div class="media-bar">
       <label class="btn">📷 Foto o video<input class="en-file" type="file" accept="image/*,video/*" multiple hidden></label>
@@ -1916,7 +1926,7 @@ function renderDay(focusId) {
     renderGalleryEl($('.en-gallery', c), e);
     setOpen(c, S.open.has(e.id) || !isWritten(e) || list.length === 1, false);
   }
-  renderCalendar(); renderEditorMeta(); renderMeals(); resetMealForm();
+  renderCalendar(); renderEditorMeta(); renderMeals(); resetMealForm(); renderDayMem();
   if (focusId) { const c = cardOf(focusId); if (c) { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); $('.en-text', c).focus(); } }
 }
 function loadDay(date, focusId) {
@@ -1982,6 +1992,64 @@ function makeTile(m, { del = false, track, open, owner } = {}) {
   return t;
 }
 
+/* ═══════════════ TEMAS (#etiquetas) ═══════════════ */
+/* Un tema es una palabra con # dentro del texto (#trabajo, #gatos, #viaje-brasil).
+ * También cuenta como tema un [Nombre] al inicio del texto (así venían los diarios importados).
+ * No se guarda nada extra: los temas se leen del texto cada vez, así que import/export y sync no cambian. */
+const TAG_RE = /(^|[^\p{L}\p{N}_&/#])#([\p{L}\p{N}_-]{2,40})/gu;
+const tagKey = s => norm(String(s).trim()).replace(/\s+/g, '-');
+function entryTags(text) {
+  const out = new Map(), t = String(text || '');
+  const add = s => { s = String(s).trim(); const k = tagKey(s); if (k && /\p{L}/u.test(k) && !out.has(k)) out.set(k, s); };
+  const lead = t.match(/^\s*\[([^\]\n]{1,30})\]/); if (lead) add(lead[1]);
+  for (const m of t.matchAll(TAG_RE)) add(m[2].replace(/[-_]+$/, ''));
+  return out;
+}
+/** Todos los temas usados, del más usado al menos usado: [{ k, label, n }] */
+function allTags() {
+  const m = new Map();
+  for (const e of liveEntries()) {
+    if (!isWritten(e)) continue;
+    for (const [k, label] of entryTags(e.text)) { const x = m.get(k); if (x) x.n++; else m.set(k, { k, label, n: 1 }); }
+  }
+  return [...m.values()].sort((a, b) => (b.n - a.n) || a.label.localeCompare(b.label, 'es'));
+}
+function tagChips(tags) {
+  const w = document.createElement('div'); w.className = 'htags';
+  for (const label of tags.values()) { const c = document.createElement('span'); c.className = 'tagc'; c.textContent = '#' + label; w.append(c); }
+  return w;
+}
+
+/* ═══════════════ ESTE DÍA EN OTROS AÑOS ═══════════════ */
+/** Entradas escritas del mismo día y mes que `date`, de otros años (las más cercanas primero).
+ *  onlyPast: solo años anteriores. El 28 de febrero de un año no bisiesto también trae los 29 de febrero. */
+function sameDayOtherYears(date, onlyPast = false) {
+  const y = Number(date.slice(0, 4)), md = date.slice(5);
+  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  const mds = md === '02-28' && !leap ? ['02-28', '02-29'] : [md];
+  return liveEntries()
+    .filter(x => mds.includes(x.date.slice(5)) && x.date.slice(0, 4) !== date.slice(0, 4) && (!onlyPast || x.date < date) && isWritten(x))
+    .sort((a, b) => (Math.abs(y - Number(a.date.slice(0, 4))) - Math.abs(y - Number(b.date.slice(0, 4)))) || (a.date < b.date ? 1 : a.date > b.date ? -1 : a.at - b.at));
+}
+function renderMemList(box, list, refDate, max) {
+  box.textContent = '';
+  for (const x of list.slice(0, max)) {
+    const yrs = Number(refDate.slice(0, 4)) - Number(x.date.slice(0, 4));
+    const when = yrs > 0 ? `Hace ${yrs} ${plural(yrs, 'año', 'años')}` : `${-yrs} ${plural(-yrs, 'año', 'años')} después`;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mem'; b.dataset.d = x.date; b.dataset.id = x.id;
+    const h = document.createElement('b'); h.textContent = `${when} · ${fmtShort(x.date)} · ${fmtTime(x.at)}${MOODS[x.mood] ? ' ' + MOODS[x.mood] : ''}`;
+    const p = document.createElement('p'); p.textContent = hasText(x) ? x.text.trim() : '📷 Recuerdo con fotos o videos';
+    b.append(h, p);
+    const tg = entryTags(x.text); if (tg.size) { const w = tagChips(tg); w.className = 'mem-tags'; b.append(w); }
+    box.append(b);
+  }
+}
+function renderDayMem() {
+  const list = sameDayOtherYears(S.sel);
+  $('#edMemCard').hidden = !list.length;
+  renderMemList($('#edMem'), list, S.sel, 6);
+}
+
 /* ═══════════════ HISTORIAL ═══════════════ */
 let histUrls = [], histGen = 0;
 function snippetNodes(text, q) {
@@ -2008,12 +2076,34 @@ function renderHistorial() {
   $$('#histFilter button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === h.filter)));
   $$('#histMode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === h.mode)));
   let list = liveEntries().filter(e => h.filter === 'text' ? hasText(e) : h.filter === 'media' ? hasMedia(e) : isWritten(e));
-  if (q) list = list.filter(e => norm(e.text).includes(q));
+  // Cada palabra debe aparecer (en cualquier orden). Una palabra con # busca ese tema.
+  const terms = q.split(/\s+/).filter(Boolean);
+  const tagTerms = terms.filter(t => t[0] === '#' && t.length > 1).map(t => tagKey(t.slice(1)));
+  const wordTerms = terms.filter(t => t[0] !== '#');
+  const wantTags = h.tag ? [...tagTerms, h.tag] : tagTerms;
+  if (wordTerms.length) list = list.filter(e => { const t = norm(e.text); return wordTerms.every(w => t.includes(w)); });
+  if (wantTags.length) list = list.filter(e => { const tg = entryTags(e.text); return wantTags.every(k => tg.has(k)); });
   list.sort((a, b) => -byTime(a, b));
+  const hl = wordTerms[0] || '';
+  // barra de temas
+  const tb = $('#histTags'), tags = allTags();
+  if (h.tag && !tags.some(t => t.k === h.tag)) h.tag = '';
+  tb.textContent = '';
+  if (tags.length) {
+    const l = document.createElement('span'); l.className = 'tb-l'; l.textContent = 'Temas:'; tb.append(l);
+    for (const t of tags.slice(0, 30)) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.tag = t.k; b.setAttribute('aria-pressed', String(h.tag === t.k));
+      b.textContent = '#' + t.label; const n = document.createElement('small'); n.textContent = t.n; b.append(n); tb.append(b);
+    }
+  } else {
+    const l = document.createElement('span'); l.className = 'tb-l'; l.textContent = 'Tip: escribe #tema en tus entradas (ej.: #trabajo, #gatos) y aquí podrás filtrar por tema.'; tb.append(l);
+  }
+  const filtering = !!(q || h.tag);
+  $('#histCount').textContent = filtering ? (list.length ? `${list.length} ${plural(list.length, 'entrada encontrada', 'entradas encontradas')}` : '') : '';
   const body = $('#histBody'); body.textContent = '';
   let more = false;
   if (!list.length) {
-    body.innerHTML = `<div class="empty-state"><div class="big">🕯️</div><p>${q ? 'No encontré nada con esa búsqueda.' : 'Aquí aparecerán tus entradas cuando empieces a escribir.'}</p></div>`;
+    body.innerHTML = `<div class="empty-state"><div class="big">🕯️</div><p>${filtering ? 'No encontré nada con esa búsqueda.' : 'Aquí aparecerán tus entradas cuando empieces a escribir.'}</p></div>`;
   } else if (h.mode === 'list') {
     const wrap = document.createElement('div'); wrap.className = 'hlist';
     for (const e of list.slice(0, h.limit)) {
@@ -2022,7 +2112,8 @@ function renderHistorial() {
       const a = document.createElement('span'); a.textContent = fmtShort(e.date) + ' · ' + fmtTime(e.at);
       const b = document.createElement('span'); b.textContent = MOODS[e.mood] || '';
       hh.append(a, b); c.append(hh);
-      const p = document.createElement('p'); p.append(...(hasText(e) ? snippetNodes(e.text, q) : [document.createTextNode('📷 Solo fotos o videos')])); c.append(p);
+      const p = document.createElement('p'); p.append(...(hasText(e) ? snippetNodes(e.text, hl) : [document.createTextNode('📷 Solo fotos o videos')])); c.append(p);
+      const tg = entryTags(e.text); if (tg.size) c.append(tagChips(tg));
       const ms = liveMedia(e);
       if (ms.length) {
         const hm = document.createElement('div'); hm.className = 'hm';
@@ -2207,6 +2298,10 @@ function bind() {
   $('#dayPrev').addEventListener('click', () => selectDay(addDays(S.sel, -1)));
   $('#dayNext').addEventListener('click', () => selectDay(addDays(S.sel, 1)));
   $('#dayToday').addEventListener('click', () => selectDay(S.today));
+  const dj = $('#dayJump');
+  dj.addEventListener('click', () => { try { dj.showPicker(); } catch (e) {} });
+  dj.addEventListener('change', () => { if (/^\d{4}-\d{2}-\d{2}$/.test(dj.value) && dj.value !== S.sel) selectDay(dj.value); });
+  $('#edMem').addEventListener('click', ev => { const b = ev.target.closest('.mem'); if (b) { selectDay(b.dataset.d, b.dataset.id); window.scrollTo(0, 0); } });
 
   $('#pillBtn').addEventListener('click', () => setPill(S.sel, !getDay(S.sel).pill));
   $('#newEntry').addEventListener('click', () => addEntryToDay());
@@ -2279,6 +2374,7 @@ function bind() {
   $('#histFilter').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { S.hist.filter = b.dataset.f; S.hist.limit = 30; renderHistorial(); } });
   $('#histMode').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { S.hist.mode = b.dataset.m; S.hist.limit = 30; renderHistorial(); } });
   $('#histMore').addEventListener('click', () => { S.hist.limit += 30; renderHistorial(); });
+  $('#histTags').addEventListener('click', ev => { const b = ev.target.closest('button[data-tag]'); if (b) { S.hist.tag = S.hist.tag === b.dataset.tag ? '' : b.dataset.tag; S.hist.limit = 30; renderHistorial(); } });
   $('#histBody').addEventListener('click', ev => { const c = ev.target.closest('.hcard'); if (c) { selectDay(c.dataset.d, c.dataset.id); goView('diario'); } });
   $('#histBody').addEventListener('keydown', ev => { if (ev.key === 'Enter') { const c = ev.target.closest('.hcard'); if (c) { selectDay(c.dataset.d, c.dataset.id); goView('diario'); } } });
 
