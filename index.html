@@ -516,7 +516,7 @@ body.typing{padding-bottom:0}
           <div class="card wide">
             <h2>Datos y respaldo</h2>
             <div class="row"><div><div class="lbl">Espacio en este dispositivo</div><div class="desc" id="cfgStorage">—</div></div><button class="btn sm" id="cfgPersist">Proteger de borrado</button></div>
-            <div class="row"><div><div class="lbl">Exportar todo</div><div class="desc">Un .zip con tus textos (entries.json) y tus fotos/videos en carpetas. Se puede abrir en cualquier computador.</div></div><button class="btn" id="cfgExport">Exportar .zip</button></div>
+            <div class="row"><div><div class="lbl">Exportar todo</div><div class="desc">Un .zip con tus textos, comidas y misiones (entries.json) y tus fotos/videos en carpetas. Se puede abrir en cualquier computador.</div></div><button class="btn" id="cfgExport">Exportar .zip</button></div>
             <div class="row"><div><div class="lbl">Importar</div><div class="desc">Acepta el .zip de esta versión y los .json de la versión anterior. Se combina con lo que ya tienes.</div></div><label class="btn" for="cfgImportFile">Importar…</label><input type="file" id="cfgImportFile" accept=".zip,.json,application/zip,application/json" hidden></div>
           </div>
         </div>
@@ -706,7 +706,7 @@ const S = {
   stats: null,
   hist: { q: '', filter: 'all', mode: 'list', limit: 30, tag: '' },
   syncing: false, syncAgain: false, syncTimer: null, warnedRejected: false,
-  hub: { cursor: 0, curMis: 0, mis: { defs: [], hechas: {}, sembrado: false }, lastOk: 0, sucias: new Set(), mark: {}, dias: {}, comidas: {}, bonus: {}, msg: '', busy: false, again: false, timer: null }
+  hub: { cursor: 0, curMis: 0, mis: { defs: [], hechas: {}, sembrado: false }, lastOk: 0, sucias: new Set(), mark: {}, dias: {}, comidas: {}, bonus: {}, previo: {}, msg: '', busy: false, again: false, timer: null }
 };
 { const d = new Date(); S.calY = d.getFullYear(); S.calM = d.getMonth(); }
 
@@ -872,6 +872,8 @@ async function commitDay(d, quiet = false) {
   refreshDerived();
   if (!quiet) { scheduleSync(); hubMarcar(d.date); }
 }
+/* OJO: la sincronización REEMPLAZA el objeto de la entrada en S.entries (ver applyRemote). Después de un «await» hay que
+ * volver a pedirla con getE(id) antes de commit(); si no, se guarda una copia vieja y se pierde lo escrito entremedio. */
 const getE = id => S.entries.get(id);
 /** Crea una entrada vacía en `date` (solo se guarda/sincroniza cuando tenga contenido). */
 async function newEntry(date) {
@@ -895,17 +897,17 @@ async function setPill(date, v) { const d = getDay(date); if (d.pill === v && S.
 async function deleteEntry(id) {
   const e = getE(id); if (!e || e.del) return;
   const sinServidor = !e.baseT && !e.media.some(m => m.remoteId);
-  for (const m of e.media) await dbDel('blobs', m.id).catch(() => {});
   if (sinServidor && !e.dirty) { S.entries.delete(id); await dbDel('entries', id).catch(() => {}); refreshDerived(); hubMarcar(e.date); return; }
   e.del = true; e.tDel = stamp(e.tDel);
   await commit(e);
+  for (const m of e.media) await dbDel('blobs', m.id).catch(() => {});
 }
 async function removeMedia(id, mediaId) {
   const e = getE(id), m = e && e.media.find(x => x.id === mediaId);
   if (!m || m.deleted) return;
   m.deleted = true;
-  await dbDel('blobs', mediaId).catch(() => {});
   await commit(e);
+  await dbDel('blobs', mediaId).catch(() => {});
 }
 
 /* ═══════════════ fotos y videos ═══════════════ */
@@ -934,26 +936,31 @@ async function prepareMedia(f) {
 async function addFiles(id, files) {
   files = Array.from(files || []);
   if (!files.length) return;
-  const e = getE(id); if (!e || e.del) return;
-  let added = 0;
+  const e0 = getE(id); if (!e0 || e0.del) return;
+  const nuevos = [];
   for (const f of files) {
     try {
       const it = await prepareMedia(f);
       if (!it) continue;
-      const id = uid();
-      await dbPut('blobs', id, it.blob);
-      e.media.push({ id, type: it.type, mime: it.mime, name: it.name, size: it.blob.size, at: Date.now() + added, remoteId: '' });
-      added++;
+      const mid = uid();
+      await dbPut('blobs', mid, it.blob);
+      nuevos.push({ id: mid, type: it.type, mime: it.mime, name: it.name, size: it.blob.size, at: Date.now() + nuevos.length, remoteId: '' });
     } catch (err) {
       if (err && err.name === 'QuotaExceededError') { onStorageError(err); break; }
       toast(`No pude agregar «${f.name || 'archivo'}»: ${err.message}`);
     }
   }
-  if (added) {
-    await commit(e);
-    renderGalleryFor(e.id);
-    toast(added === 1 ? 'Agregado ✓' : `${added} archivos agregados ✓`);
+  if (!nuevos.length) return;
+  const e = getE(id) || e0;   // la versión actual: pudo cambiar (texto, sincronización) mientras se preparaban los archivos
+  if (e.del) {
+    for (const m of nuevos) await dbDel('blobs', m.id).catch(() => {});
+    toast('La entrada se eliminó antes de terminar de agregar los archivos.');
+    return;
   }
+  e.media.push(...nuevos);
+  await commit(e);
+  renderGalleryFor(id);
+  toast(nuevos.length === 1 ? 'Agregado ✓' : `${nuevos.length} archivos agregados ✓`);
 }
 
 const getBlob = id => dbGet('blobs', id);
@@ -1235,9 +1242,10 @@ async function exportAll() {
     entries.push({ id: e.id, date: e.date, at: e.at, tAt: e.tAt, text: e.text, tText: e.tText, mood: e.mood, tMood: e.tMood, media });
   }
   for (const d of [...S.days.values()].sort((a, b) => a.date < b.date ? -1 : 1)) if (d.pill) days.push({ date: d.date, pill: true, tPill: d.tPill });
-  const json = new Blob([JSON.stringify({ format: 'diario-vida', version: 3, exportedAt: new Date().toISOString(), entries, days }, null, 1)], { type: 'application/json' });
+  const eco = hubExportar();
+  const json = new Blob([JSON.stringify({ format: 'diario-vida', version: 4, exportedAt: new Date().toISOString(), entries, days, ecosistema: eco }, null, 1)], { type: 'application/json' });
   files.unshift({ name: 'entries.json', blob: json });
-  return { zip: await buildZip(files), count: entries.length, noLocal };
+  return { zip: await buildZip(files), count: entries.length, nC: Object.values(eco.comidas).reduce((n, l) => n + l.length, 0), noLocal };
 }
 function dataUrlToBlob(u) {
   const m = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(u || '');
@@ -1254,13 +1262,13 @@ function legacyToEntries(data) {   // formato de la versión anterior: { entries
   return out;
 }
 async function importFile(file) {
-  let list, dayList = [], blobs = new Map();
+  let list, dayList = [], blobs = new Map(), nC = 0, eco = null;
   const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
   if (head[0] === 0x50 && head[1] === 0x4b) {
     const files = await readZip(file), jf = files.find(f => f.name === 'entries.json');
     if (!jf) throw new Error('El .zip no trae entries.json');
     const j = JSON.parse(await jf.blob.text());
-    list = j.entries || []; dayList = j.days || [];
+    list = j.entries || []; dayList = j.days || []; eco = j.ecosistema;
     for (const f of files) if (f.name.startsWith('media/')) blobs.set(f.name, f.blob);
   } else list = legacyToEntries(JSON.parse(await file.text()));
   let nE = 0, nM = 0, missing = 0;
@@ -1284,8 +1292,9 @@ async function importFile(file) {
       nM++;
     }
     const remote = { date: x.date, at: x.at || cur.at, tAt: x.tAt ?? 1, text: x.text || '', tText: x.tText ?? (x.text ? 1 : 0), mood: x.mood || 0, tMood: x.tMood ?? (x.mood ? 1 : 0), del: false, tDel: 0, media };
-    const merged = mergeEntry(cur, remote);
-    merged.dirty = true; merged.rev = (cur.rev || 0) + 1;
+    const base = S.entries.get(id) || cur;   // pudo cambiar mientras se guardaban las fotos
+    const merged = mergeEntry(base, remote);
+    merged.dirty = true; merged.rev = (base.rev || 0) + 1;
     S.entries.set(id, merged);
     await dbPut('entries', id, merged);
     nE++;
@@ -1297,17 +1306,18 @@ async function importFile(file) {
     S.days.set(x.date, next);
     await dbPut('days', x.date, next);
   }
+  if (eco) { nC = hubImportar(eco); await saveHub(); hubProgramar(); }
   refreshDerived();
   if (S.view === 'diario') renderDay();
   scheduleSync(1500);
-  return { nE, nM, missing };
+  return { nE, nM, nC, missing };
 }
 
 /* ═══════════════ ecosistema (hub) ═══════════════
  * El Diario deja en el hub un RESUMEN de cada día (pastilla, entradas, ánimo, comidas; nunca el texto del diario)
  * y lee lo que reportan Ejercicio, Cocina y Bitácora para completar misiones solas.
  * Contrato: ecosistema/CONTRATO-HUB.md. Todo es opcional: sin URL/clave del hub, el Diario funciona igual que antes.
- * Datos locales (IndexedDB, meta 'hub'): cursor, lastOk, sucias[], dias{fecha:{ejercicio,cocina,bitacora}}, comidas{fecha:[…]}, bonus{fecha:xp}.
+ * Datos locales (IndexedDB, meta 'hub'): cursor, lastOk, sucias[], dias{fecha:{ejercicio,cocina,bitacora}}, comidas{fecha:[…]}, bonus{fecha:xp}, previo{fecha:xp}.
  */
 const HUB_FUENTES = ['ejercicio', 'cocina', 'bitacora'];
 const hubOn = () => !!(S.cfg.hubUrl && S.cfg.hubKey);
@@ -1330,26 +1340,98 @@ function misionesHub(f) {
       s: minB > 0 ? `${minB} min${Array.isArray(bi.juegos) && bi.juegos.length ? ' · ' + bi.juegos.slice(0, 2).join(', ') : ''}` : 'Lo marca la Bitácora' }
   ].concat(misActivas().map(d => { const ok = misHecha(f, d.id); return { id: 'mis:' + d.id, mid: d.id, propia: true, i: d.i, t: d.n, x: d.x, done: ok, s: ok ? '¡Hecho!' : 'Toca para marcarla' }; }));
 }
-const hubBonusDia = f => misionesHub(f).reduce((n, m) => n + (m.done ? m.x : 0), 0);
+/** XP extra de un día. Cuenta también las misiones propias que ya quitaste de la lista: lo ganado no se pierde.
+ *  previo: XP de días cuyo detalle borró una versión anterior de la app (ver hubMigrar). */
+const hubBonusDia = f => misionesHub(f).reduce((n, m) => n + (m.done && !m.propia ? m.x : 0), 0) +
+  S.hub.mis.defs.reduce((n, d) => n + (misHecha(f, d.id) ? d.x : 0), 0) + (S.hub.previo[f] || 0);
 function hubRecalcBonus(f) { const v = hubBonusDia(f); if (v) S.hub.bonus[f] = v; else delete S.hub.bonus[f]; }
 const hubBonusTotal = () => Object.values(S.hub.bonus).reduce((a, b) => a + b, 0);
 
 /* ── guardado local ── */
+/** Lo mínimo de un día para poder recalcular su XP siempre. */
+function hubCompacto(o) {
+  const ej = o.ejercicio, co = o.cocina, bi = o.bitacora, r = {};
+  if (ej && (ej.minimo || ej.sesion)) r.ejercicio = { minimo: !!ej.minimo, sesion: !!ej.sesion };
+  if (co && Array.isArray(co.cocinadas) && co.cocinadas.length) r.cocina = { cocinadas: [{}] };
+  if (bi && Number(bi.minutos) > 0) r.bitacora = { minutos: Number(bi.minutos) };
+  return r;
+}
+/** Pasados 45 días se resume el detalle de las otras apps (no se borra: de ahí sale el XP). Las comidas no caducan. */
 function hubPoda() {
-  const limDias = addDays(S.today, -45), limCom = addDays(S.today, -120);
-  for (const f of Object.keys(S.hub.dias)) if (f < limDias) delete S.hub.dias[f];
+  const limDias = addDays(S.today, -45);
+  for (const f of Object.keys(S.hub.dias)) if (f < limDias) {
+    const r = hubCompacto(S.hub.dias[f] || {});
+    if (Object.keys(r).length) S.hub.dias[f] = r; else delete S.hub.dias[f];
+  }
   for (const f of Object.keys(S.hub.comidas)) {
-    if (f < limCom) { delete S.hub.comidas[f]; continue; }
     S.hub.comidas[f] = S.hub.comidas[f].filter(c => !(c.del && !c.dirty && c.t < Date.now() - 30 * 864e5));
     if (!S.hub.comidas[f].length) delete S.hub.comidas[f];
+  }
+}
+/** Una sola vez: hasta la v8 el detalle de los días viejos se borraba. Se conserva como «previo» el XP que ya no se puede recalcular. */
+function hubMigrar() {
+  const lim = addDays(S.today, -45);
+  for (const [f, xp] of Object.entries(S.hub.bonus)) {
+    const falta = f < lim ? xp - hubBonusDia(f) : 0;
+    if (falta > 0) S.hub.previo[f] = falta;
   }
 }
 function saveHub() {
   hubPoda();
   const h = S.hub;
-  return dbPut('meta', 'hub', { cursor: h.cursor, curMis: h.curMis, mis: h.mis, lastOk: h.lastOk, sucias: [...h.sucias], dias: h.dias, comidas: h.comidas, bonus: h.bonus }).catch(onStorageError);
+  return dbPut('meta', 'hub', { cursor: h.cursor, curMis: h.curMis, mis: h.mis, lastOk: h.lastOk, sucias: [...h.sucias], dias: h.dias, comidas: h.comidas, bonus: h.bonus, previo: h.previo }).catch(onStorageError);
 }
 function hubCfg() { Eco.configurar({ url: S.cfg.hubUrl, key: S.cfg.hubKey, device: 'diario-' + String(S.cfg.device || '').slice(0, 10) }); }
+
+/* ── respaldo: comidas, misiones y lo necesario para recalcular el XP ── */
+function hubExportar() {
+  const comidas = {}, hechas = {};
+  for (const f of Object.keys(S.hub.comidas).sort()) {
+    const l = comidasDia(f).map(c => ({ id: c.id, hora: c.hora, texto: c.texto, t: c.t }));
+    if (l.length) comidas[f] = l;
+  }
+  for (const [f, o] of Object.entries(S.hub.mis.hechas)) for (const [id, h] of Object.entries(o)) if (h.on) (hechas[f] || (hechas[f] = {}))[id] = h.t;
+  const totales = {};   // XP total de los días cuyo detalle ya no existe (ver hubMigrar)
+  for (const f of Object.keys(S.hub.previo)) totales[f] = S.hub.bonus[f] || 0;
+  return { comidas, misiones: S.hub.mis.defs.map(d => ({ id: d.id, i: d.i, n: d.n, x: d.x, tm: d.tm, del: !!d.del })), hechas, dias: S.hub.dias, totales };
+}
+/** Combina un respaldo con lo local: en cada comida o misión gana el cambio más nuevo. Devuelve cuántas comidas agregó. */
+function hubImportar(x) {
+  const h = S.hub, fechas = new Set(Object.keys(h.mis.hechas));
+  const porFecha = o => Object.entries(o || {}).filter(([f, v]) => /^\d{4}-\d{2}-\d{2}$/.test(f) && v);
+  let n = 0;
+  for (const [f, l] of porFecha(x.comidas)) for (const c of l) {
+    if (!c || !c.id || !String(c.texto || '').trim()) continue;
+    const id = String(c.id), t = Number(c.t) || 1, loc = h.comidas[f] || (h.comidas[f] = []), cur = loc.find(q => q.id === id);
+    if (cur && cur.t >= t) continue;
+    const nuevo = { id, hora: /^\d\d:\d\d$/.test(c.hora || '') ? c.hora : '12:00', texto: String(c.texto).slice(0, 200), t, del: false, dirty: true };
+    if (cur) Object.assign(cur, nuevo); else loc.push(nuevo);
+    h.sucias.add(f); h.mark[f] = (h.mark[f] || 0) + 1; fechas.add(f); n++;
+  }
+  for (const d of x.misiones || []) {
+    if (!d || !d.id) continue;
+    const id = String(d.id), tm = Number(d.tm) || 1, cur = h.mis.defs.find(q => q.id === id);
+    if (cur && cur.tm >= tm) continue;
+    const nuevo = { id, i: String(d.i || '⭐').slice(0, 4), n: String(d.n || 'Misión').slice(0, 40), x: misXp(d.x), tm, del: !!d.del, dirty: true };
+    if (cur) Object.assign(cur, nuevo); else h.mis.defs.push(nuevo);
+  }
+  for (const [f, o] of porFecha(x.hechas)) for (const [id, t0] of Object.entries(o)) {
+    const t = Number(t0) || 1, loc = h.mis.hechas[f] || (h.mis.hechas[f] = {});
+    if (loc[id] && loc[id].t >= t) continue;
+    loc[id] = { on: true, t, dirty: true }; fechas.add(f);
+  }
+  for (const [f, o] of porFecha(x.dias)) { h.dias[f] = { ...o, ...(h.dias[f] || {}) }; fechas.add(f); }   // lo local manda
+  const tot = Object.fromEntries(porFecha(x.totales));
+  for (const f of new Set([...Object.keys(h.previo), ...Object.keys(tot)])) {   // se queda el mayor de los dos totales, sin sumarlos
+    const meta = Math.max(h.bonus[f] || 0, Number(tot[f]) || 0);
+    delete h.previo[f];
+    const falta = meta - hubBonusDia(f);
+    if (falta > 0) h.previo[f] = falta;
+    fechas.add(f);
+  }
+  fechas.forEach(hubRecalcBonus);
+  return n;
+}
 
 /* ── marcar cambios y programar envío ── */
 function hubMarcar(date) {
@@ -1533,6 +1615,7 @@ const MIS_FECHA = '2000-01-01';
 const misActivas = () => S.hub.mis.defs.filter(d => !d.del);
 const misHecha = (f, id) => !!(((S.hub.mis.hechas[f] || {})[id] || {}).on);
 const misPendientes = () => S.hub.mis.defs.filter(d => d.dirty).length + Object.values(S.hub.mis.hechas).reduce((n, o) => n + Object.values(o).filter(h => h.dirty).length, 0);
+const misXp = x => Math.max(1, Math.min(10, Math.round(Number(x) || 3)));
 const misId = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
 function misSembrar() {
@@ -1557,7 +1640,7 @@ function toggleMision(f, id) {
 function addMision(icono, nombre, xp) {
   const n = String(nombre || '').trim().slice(0, 40);
   if (!n) return false;
-  const x = Math.max(1, Math.min(10, Math.round(Number(xp) || 3)));
+  const x = misXp(xp);
   const i = (String(icono || '').trim() || '⭐').slice(0, 4);
   S.hub.mis.defs.push({ id: misId(), i, n, x, tm: stamp(0), del: false, dirty: true });
   misCambio();
@@ -1591,7 +1674,7 @@ function misAplicar(it) {
     const cur = m.defs.find(d => d.id === id);
     if (cur && cur.tm >= it.t) return false;
     const d = it.datos || {};
-    const nuevo = { id, i: String(d.i || '⭐').slice(0, 4), n: String(d.n || '').slice(0, 40) || (cur ? cur.n : 'Misión'), x: Math.max(1, Math.min(10, Math.round(Number(d.x) || 3))), tm: it.t, del: !!it.del, dirty: false };
+    const nuevo = { id, i: String(d.i || '⭐').slice(0, 4), n: String(d.n || '').slice(0, 40) || (cur ? cur.n : 'Misión'), x: misXp(d.x || (cur && cur.x)), tm: it.t, del: !!it.del, dirty: false };
     if (cur) Object.assign(cur, nuevo); else m.defs.push(nuevo);
     misRecalc(); renderMis();
     return true;
@@ -2409,15 +2492,15 @@ function bind() {
   $('#cfgExport').addEventListener('click', async () => {
     toast('Preparando respaldo…');
     try {
-      const { zip, count, noLocal } = await exportAll();
+      const { zip, count, nC, noLocal } = await exportAll();
       saveAs(zip, `diario-vida-${todayKey()}.zip`);
-      toast(`Respaldo listo: ${count} ${plural(count, 'entrada', 'entradas')}${noLocal ? ` (${noLocal} archivos no estaban descargados en este dispositivo)` : ''}.`);
+      toast(`Respaldo listo: ${count} ${plural(count, 'entrada', 'entradas')}, ${nC} ${plural(nC, 'comida', 'comidas')}${noLocal ? ` (${noLocal} archivos no estaban descargados en este dispositivo)` : ''}.`);
     } catch (err) { toast('No se pudo exportar: ' + err.message); }
   });
   $('#cfgImportFile').addEventListener('change', async ev => {
     const f = ev.target.files[0]; ev.target.value = '';
     if (!f) return;
-    try { const r = await importFile(f); toast(`Importado: ${r.nE} ${plural(r.nE, 'entrada', 'entradas')}, ${r.nM} ${plural(r.nM, 'archivo', 'archivos')}${r.missing ? ` (${r.missing} sin archivo)` : ''}.`); }
+    try { const r = await importFile(f); toast(`Importado: ${r.nE} ${plural(r.nE, 'entrada', 'entradas')}, ${r.nM} ${plural(r.nM, 'archivo', 'archivos')}, ${r.nC} ${plural(r.nC, 'comida', 'comidas')}${r.missing ? ` (${r.missing} sin archivo)` : ''}.`); }
     catch (err) { toast('No se pudo importar: ' + err.message); }
   });
 
@@ -2553,7 +2636,8 @@ async function init() {
   const sy = await dbGet('meta', 'sync');
   if (sy) { S.sync.cursor = sy.cursor || 0; S.sync.lastOk = sy.lastOk || 0; }
   const hb = await dbGet('meta', 'hub');
-  if (hb) Object.assign(S.hub, { cursor: hb.cursor || 0, lastOk: hb.lastOk || 0, sucias: new Set(hb.sucias || []), dias: hb.dias || {}, comidas: hb.comidas || {}, bonus: hb.bonus || {}, curMis: hb.curMis || 0, mis: hb.mis && Array.isArray(hb.mis.defs) ? { defs: hb.mis.defs, hechas: hb.mis.hechas || {}, sembrado: !!hb.mis.sembrado } : { defs: [], hechas: {}, sembrado: false } });
+  if (hb) Object.assign(S.hub, { cursor: hb.cursor || 0, lastOk: hb.lastOk || 0, sucias: new Set(hb.sucias || []), dias: hb.dias || {}, comidas: hb.comidas || {}, bonus: hb.bonus || {}, previo: hb.previo || {}, curMis: hb.curMis || 0, mis: hb.mis && Array.isArray(hb.mis.defs) ? { defs: hb.mis.defs, hechas: hb.mis.hechas || {}, sembrado: !!hb.mis.sembrado } : { defs: [], hechas: {}, sembrado: false } });
+  if (hb && !hb.previo) hubMigrar();
   misSembrar();
   if (hubOn()) hubCfg();
   await migrateV1();
