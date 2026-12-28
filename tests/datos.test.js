@@ -103,6 +103,7 @@ test('marcar una misión o quitarla no baja el XP ya ganado', async t => {
     }
     await hubMarcarTodo(); refreshDerived();           // guardar resume los días viejos
     const out = { inicio: S.stats.xp, resumido: !S.hub.dias[hace(60)].ejercicio.detalle };
+    __dv.goView('yo');
     const mision = () => document.querySelector('#yoQuests [data-a=mis]');
     mision().click(); out.marcar = S.stats.xp; mision().click(); out.desmarcar = S.stats.xp;
     await addComida(hace(60), '13:00', 'x'); out.comida = S.stats.xp; delComida(hace(60), comidasDia(hace(60))[0].id); out.sinComida = S.stats.xp;
@@ -115,7 +116,7 @@ test('marcar una misión o quitarla no baja el XP ya ganado', async t => {
 test('XP de días cuyo detalle ya borró la v8 se conserva al actualizar', async t => {
   const p = await abrir(t, { hub: `async () => ({ cursor: 0, curMis: 0, lastOk: 0, sucias: [], dias: {}, comidas: {}, bonus: { [hace(60)]: 13 },
     mis: { sembrado: true, defs: [{ id: 'arena', i: '🐱', n: 'Arena', x: 3, tm: 1, del: false, dirty: false }], hechas: { [hace(60)]: { arena: { on: true, t: 1, dirty: false } } } } })` });
-  const xp = () => p.evaluate(async () => { document.querySelector('#yoQuests [data-a=mis]').click(); await espera(200); return __dv.S.stats.xp; });
+  const xp = () => p.evaluate(async () => { __dv.goView('yo'); document.querySelector('#yoQuests [data-a=mis]').click(); await espera(200); return __dv.S.stats.xp; });
   assert.equal(await xp(), 16);                                           // 13 + 3 de hoy
   await p.reload(); await p.waitForFunction(() => window.__dv);
   assert.equal(await p.evaluate(() => __dv.S.stats.xp), 16);              // y no se suma de nuevo al reabrir

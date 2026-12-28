@@ -33,6 +33,17 @@ html[data-theme="dark"][data-accent="bosque"]{--accent:#6fcf8a;--ink:#08210f;--a
 html[data-theme="light"][data-accent="bosque"]{--accent:#25783f;--ink:#effaf1;--accent2:#a4690b}
 html[data-theme="dark"][data-accent="sakura"]{--accent:#f08fb6;--ink:#35101f;--accent2:#8fd3f0}
 html[data-theme="light"][data-accent="sakura"]{--accent:#c0346f;--ink:#fff1f6;--accent2:#1d77a6}
+/* «Noche»: neutro y limpio, para que resalten tus textos y tus fotos */
+html[data-theme="dark"][data-accent="noche"]{--bg:#0e1315;--panel:#171c1f;--panel2:#23292c;--border:#3b454b;--text:#e7eaeb;--dim:#a4adb2;--accent:#80c8ee;--ink:#06222f;--accent2:#8fd6a0;--shadow:none}
+html[data-theme="light"][data-accent="noche"]{--bg:#f3f5f6;--panel:#fff;--panel2:#e9eef0;--border:#d5dde1;--text:#1a2124;--dim:#546269;--accent:#0b6794;--ink:#fff;--accent2:#256b3d;--shadow:none}
+html[data-accent="noche"]{--ff-head:var(--ff);--r:18px}
+html[data-accent="noche"] body{background-image:none}
+html[data-accent="noche"] :is(h1,h2,h3){letter-spacing:0;font-weight:600}
+html[data-accent="noche"] h2{text-transform:none;font-size:1.05rem}
+html[data-accent="noche"] h2::before{content:none}
+html[data-accent="noche"] .card{border-color:transparent;box-shadow:none}
+html[data-accent="noche"] .rail{background:var(--panel)}
+html[data-accent="noche"] .topbar h1{font-size:1.4rem;font-weight:500}
 
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -193,7 +204,7 @@ code{font-family:var(--ff-mono);font-size:.85em;background:var(--panel2);padding
 
 /* ── DIARIO ── */
 .diario-grid{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr);align-items:start}
-@media (min-width:900px){.diario-grid{grid-template-columns:minmax(310px,390px) 1fr}.cal-col{position:sticky;top:1rem}}
+@media (min-width:900px){.diario-grid{grid-template-columns:minmax(300px,390px) minmax(0,1fr)}.day{min-height:0}.cal-col{position:sticky;top:1rem}}
 @media (max-width:899px){.cal-col{display:none}.cal-col.open{display:block}}
 .only-small{display:none!important}
 @media (max-width:899px){.only-small{display:inline-flex!important}}
@@ -201,7 +212,7 @@ code{font-family:var(--ff-mono);font-size:.85em;background:var(--panel2);padding
 @media (pointer:coarse){.only-touch{display:inline-flex!important}}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.6rem}
 .cal-title{background:none;border:0;font-family:var(--ff-head);font-size:1.05rem;font-weight:700;letter-spacing:.05em}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal-grid .dow{text-align:center;font-size:.68rem;color:var(--dim);padding-bottom:.2rem;font-weight:600}
 .day{aspect-ratio:1;min-height:42px;border-radius:10px;background:none;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.88rem;position:relative}
 .day:hover{border-color:var(--border);background:var(--panel2)}
@@ -276,8 +287,6 @@ textarea.en-text{width:100%;min-height:170px;resize:vertical;background:var(--pa
 .actions{display:flex;gap:.6rem;align-items:center;margin-top:1rem;flex-wrap:wrap}
 
 /* ── HISTORIAL ── */
-.hist-bar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
-.hist-bar input{flex:1;min-width:200px}
 .tag-bar{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:-.3rem 0 1rem}
 .tag-bar .tb-l{font-size:.8rem;color:var(--dim);font-weight:700;margin-right:.2rem}
 .tag-bar button{font-size:.8rem;font-weight:700;padding:.3rem .7rem;border-radius:999px;background:var(--panel2);border:1px solid var(--border);color:var(--text)}
@@ -285,19 +294,98 @@ textarea.en-text{width:100%;min-height:170px;resize:vertical;background:var(--pa
 .tag-bar button[aria-pressed="true"]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
 .tag-bar button[aria-pressed="true"] small{color:var(--ink)}
 .hist-count{font-size:.8rem;color:var(--dim);margin:-.4rem 0 .8rem}
-.hlist{display:grid;gap:.7rem;grid-template-columns:minmax(0,1fr)}
-@media (min-width:1000px){.hlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.hcard{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:.8rem 1rem;box-shadow:var(--shadow)}
-.hcard:hover{border-color:var(--accent)}
-.hcard .hh{display:flex;justify-content:space-between;gap:.5rem;font-size:.82rem;color:var(--accent);font-weight:700;margin-bottom:.25rem}
-.hcard p{margin:0;font-size:.9rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word}
-.hcard mark{background:color-mix(in srgb,var(--accent) 40%,transparent);color:inherit;border-radius:3px;padding:0 1px}
-.hcard .hm{display:flex;gap:.35rem;margin-top:.5rem}
-.hcard .hm .tile{width:54px;aspect-ratio:1;border-radius:8px}
-.ggrid{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
-.ggrid .tile .badge{background:rgba(0,0,0,.7)}
 .empty-state{text-align:center;color:var(--dim);padding:2.5rem 1rem}
 .empty-state .big{font-size:2.4rem}
+
+/* ── línea de tiempo ── */
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.dtabs{position:sticky;top:0;z-index:5;display:flex;align-items:center;background:var(--bg);margin:0 -1rem .4rem;padding:0 .5rem;border-bottom:1px solid var(--border)}
+.dtabs [role=tablist]{display:flex;flex:1;justify-content:space-around;min-width:0}
+.dtabs button{background:none;border:0;color:var(--dim);min-height:52px;min-width:48px;padding:0 .7rem;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;border-bottom:3px solid transparent}
+.dtabs [role=tab][aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.dtabs #histLupa[aria-expanded=true]{color:var(--accent)}
+.busca{padding:.6rem 0 .2rem}
+.busca input{width:100%;margin-bottom:.9rem}
+.dl-mes{font-family:var(--ff-head);font-size:1.35rem;font-weight:500;margin:1.3rem .2rem .7rem}
+.dl{display:grid;gap:4px;border-radius:18px;overflow:hidden}
+.di{display:grid;grid-template-columns:58px minmax(0,1fr);gap:.85rem;align-items:center;background:var(--panel);padding:.65rem;border-radius:5px;cursor:pointer;min-height:104px}
+.di.fotos{grid-template-columns:58px minmax(0,1fr) 92px}
+.di:hover{background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.di:focus-visible{outline-offset:-3px}
+.di-f{align-self:stretch;min-height:84px;border-radius:29px;background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;color:var(--dim);font-size:.72rem;font-weight:600;letter-spacing:.05em}
+.di-f b{font-size:1.4rem;font-weight:500;letter-spacing:0;line-height:1.1;color:var(--text)}
+.di-t{min-width:0}
+.di-t p{margin:0;font-size:.97rem;line-height:1.42;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.di-t p b{display:block;font-weight:650}
+.di-t mark{background:color-mix(in srgb,var(--accent) 40%,transparent);color:inherit;border-radius:3px}
+.di-m{margin-top:.3rem;font-size:.82rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.di-m b,.dia-n{color:color-mix(in srgb,var(--dc) 72%,var(--text));font-weight:600}
+.colg{display:grid;gap:3px;width:92px;height:92px;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;border-radius:10px;overflow:hidden}
+.colg .tile{aspect-ratio:auto;width:100%;height:100%;border:0;border-radius:3px;min-height:0;min-width:0}
+.colg .tile:first-child{grid-column:1/-1}.colg.n1 .tile{grid-row:1/-1}.colg.n2 .tile{grid-column:1/-1}
+.colg .badge{font-size:0;padding:.1rem .3rem}.colg .badge::before{content:"▶";font-size:.6rem}
+.cm-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:720px}
+.cm-g button{aspect-ratio:1/1.08;border:0;border-radius:6px;background:var(--panel);color:var(--dim);font-size:1.1rem;position:relative;padding:0}
+.cm-g button.w{background:color-mix(in srgb,var(--accent) 32%,var(--panel));color:var(--text);font-weight:700}
+.cm-g button.f::after{content:"";position:absolute;left:50%;bottom:12%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--accent)}
+.cm-g button.hoy{box-shadow:inset 0 0 0 2px var(--accent);color:var(--text)}
+.cm-g button:disabled{opacity:.4;cursor:default}
+.fgrid{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:.9rem}
+.fgrid .tile{border:0;border-radius:22px}
+.fgrid .fe{position:absolute;inset:auto 0 0;padding:2.6rem 1rem .8rem;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.78));font-size:.86rem;line-height:1.3;pointer-events:none}
+.fgrid .fe b{display:block;font-size:1.7rem;font-weight:500;line-height:1.1}
+.fgrid .badge{bottom:auto;left:auto;top:10px;right:10px}
+#fab{position:fixed;z-index:15;right:1rem;bottom:calc(5.4rem + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:20px;border:0;background:var(--accent);color:var(--ink);display:none;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+body[data-vista=historial] #fab{display:grid}
+body[data-vista=historial] main{padding-bottom:calc(10rem + env(safe-area-inset-bottom))}
+@media (min-width:760px){#fab{right:2rem;bottom:2rem}.dtabs{margin:0 0 .6rem}}
+@media (min-width:1000px){#view-historial{max-width:900px;margin:0 auto}}
+.navbtn .ic{width:25px;height:25px}
+
+/* ── editor a pantalla completa ── */
+.ef-top,.ef-bar,.ef-dia{display:none}
+body.editando{overflow:hidden}
+body.editando .view.active{animation:none}
+.entry.full{position:fixed;z-index:40;inset:0 0 var(--kbh,0px);display:flex;flex-direction:column;margin:0;padding:env(safe-area-inset-top) 0 0;border:0;border-radius:0;background:var(--bg)}
+.entry.full .en-sum,.entry.full .mood-row,.entry.full .media-bar,.entry.full .en-actions,.entry.full .en-del{display:none}
+.entry.full>*{padding-inline:max(1.1rem,calc(50vw - 370px))}
+.entry.full .en-body{display:block;flex:1;min-height:0;overflow-y:auto;padding-bottom:1.5rem;overscroll-behavior:contain}
+.entry.full textarea.en-text{background:none;border:0;border-radius:0;padding:.3rem 0;min-height:38vh;resize:none;overflow:hidden;font-size:1.12rem;line-height:1.65;outline:0}
+.entry.full:has(.en-gallery .tile) textarea.en-text{min-height:6rem}
+.entry.full .en-head{gap:.2rem .5rem;margin:0 0 .4rem}
+.entry.full .en-head input{background:none;border:0;padding:0;color:var(--dim);font-size:.9rem;min-height:44px}
+.entry.full .en-date{order:-1}
+.entry.full .ef-dia{display:inline-flex;align-items:center;min-height:44px;background:none;border:0;padding:0;font-size:.9rem;font-weight:600}
+.entry.full .en-state{flex-basis:100%;text-align:left}
+.entry.full .gallery{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.entry.full .ef-top{display:flex;align-items:center;gap:.3rem;padding-block:.6rem .4rem}
+.ef-top button{background:none;border:0;color:var(--text);width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
+.ef-top .ef-ok{width:72px;border-radius:24px;background:var(--accent);color:var(--ink);margin-right:auto}
+.entry.full .ef-bar{display:flex;padding-block:.4rem calc(.6rem + env(safe-area-inset-bottom))}
+.ef-bar>div{display:flex;flex:1;background:var(--panel);border-radius:20px}
+.ef-bar button{flex:1;min-width:0;min-height:64px;background:none;border:0;color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;font-size:.82rem}
+.ef-bar .emo{font-size:1.35rem;line-height:24px}
+
+/* ── hoja que sube desde abajo ── */
+#hoja{border:0;padding:0;color:var(--text);background:var(--panel);width:100%;max-width:560px;max-height:82dvh;margin:auto auto 0;border-radius:28px 28px 0 0;overflow-y:auto}
+#hoja[open]{animation:sube .2s ease}
+#hoja::backdrop{background:rgba(0,0,0,.55)}
+@keyframes sube{from{transform:translateY(60px);opacity:.4}}
+#hojaIn{padding:.8rem 1.2rem calc(1.4rem + env(safe-area-inset-bottom))}
+#hojaIn::before{content:"";display:block;width:44px;height:4px;border-radius:4px;background:var(--dim);margin:0 auto 1rem}
+#hojaIn h2{margin:0 .2rem .8rem;font-size:1.15rem}
+.hj{display:flex;align-items:center;gap:1.1rem;width:100%;min-height:58px;padding:.5rem .4rem;background:none;border:0;border-radius:12px;text-align:left;font-size:1.03rem}
+.hj:hover{background:var(--panel2)}
+.hj.malo{color:var(--danger)}
+.hj small{display:block;color:var(--dim);font-size:.85rem}
+.hj[aria-pressed=true]{background:var(--panel2)}
+.tapa{width:36px;height:48px;border-radius:4px;background:linear-gradient(90deg,rgba(0,0,0,.22) 3px,transparent 3px),var(--dc);flex:none}
+.hj-f{display:flex;gap:.5rem;margin-top:.7rem}.hj-f input{flex:1;min-width:0}
+.hj-c{display:flex;flex-wrap:wrap;gap:.5rem}
+.hj-c button{min-height:44px;padding:0 1rem;border-radius:22px;border:1px solid var(--border);background:var(--panel2)}
+.hj-e{display:flex;justify-content:space-between}
+.hj-e button{width:18%;max-width:80px;aspect-ratio:1;font-size:2rem;border-radius:18px;border:2px solid transparent;background:var(--panel2);padding:0}
+.hj-e button[aria-pressed=true]{border-color:var(--accent)}
 
 /* ── lightbox / toasts ── */
 #lightbox{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.92);display:none;flex-direction:column}
@@ -399,10 +487,10 @@ body.typing{padding-bottom:0}
 <div class="shell">
   <nav class="rail" aria-label="Secciones">
     <div class="brand"><span class="brand-ico">📔</span><span>Diario<br>de Vida</span></div>
-    <button class="navbtn active" data-view="yo"><span class="ni">🧙</span><span class="nl">YO</span></button>
-    <button class="navbtn" data-view="diario"><span class="ni">📔</span><span class="nl">DIARIO</span></button>
-    <button class="navbtn" data-view="historial"><span class="ni">🗂️</span><span class="nl">HISTORIAL</span></button>
-    <button class="navbtn" data-view="config"><span class="ni">⚙️</span><span class="nl">AJUSTES</span></button>
+    <button class="navbtn" data-view="diario"><span class="ni" data-ic="cal"></span><span class="nl">Hoy</span></button>
+    <button class="navbtn active" data-view="historial"><span class="ni" data-ic="libros"></span><span class="nl">Diario</span></button>
+    <button class="navbtn" data-view="yo"><span class="ni" data-ic="yo"></span><span class="nl">Yo</span></button>
+    <button class="navbtn" data-view="config"><span class="ni" data-ic="ajustes"></span><span class="nl">Ajustes</span></button>
   </nav>
 
   <div class="main-col">
@@ -415,7 +503,6 @@ body.typing{padding-bottom:0}
     <main>
       <!-- ═════ YO ═════ -->
       <section class="view active" id="view-yo">
-        <div class="st-row" id="stRow" role="group" aria-label="Recuerdos de estas fechas en años anteriores" hidden></div>
         <div class="yo-grid">
           <div class="card" id="yoHero"></div>
           <div class="card"><h2>Misiones de hoy</h2><div id="yoQuests"></div>
@@ -488,19 +575,20 @@ body.typing{padding-bottom:0}
 
       <!-- ═════ HISTORIAL ═════ -->
       <section class="view" id="view-historial">
-        <div class="hist-bar">
-          <input type="search" id="histQ" placeholder="Buscar palabras o #tema…" aria-label="Buscar">
-          <div class="seg" id="histFilter" role="group" aria-label="Filtro">
-            <button data-f="all" aria-pressed="true">Todo</button>
-            <button data-f="text" aria-pressed="false">Con texto</button>
-            <button data-f="media" aria-pressed="false">Con fotos/videos</button>
+        <div class="dtabs">
+          <button type="button" id="histDiarios" aria-label="Elegir diario" data-ic="libro"></button>
+          <div role="tablist" aria-label="Vistas del diario">
+            <button type="button" role="tab" data-t="lista" aria-selected="true">Lista</button>
+            <button type="button" role="tab" data-t="cal" aria-selected="false">Calendario</button>
+            <button type="button" role="tab" data-t="fotos" aria-selected="false">Fotos</button>
           </div>
-          <div class="seg" id="histMode" role="group" aria-label="Vista">
-            <button data-m="list" aria-pressed="true">Entradas</button>
-            <button data-m="gallery" aria-pressed="false">Galería</button>
-          </div>
+          <button type="button" id="histLupa" aria-label="Buscar" aria-expanded="false" aria-controls="histBusca" data-ic="lupa"></button>
         </div>
-        <div class="tag-bar" id="histTags"></div>
+        <div class="busca" id="histBusca" hidden>
+          <input type="search" id="histQ" placeholder="Buscar palabras o #tema…" aria-label="Buscar">
+          <div class="tag-bar" id="histTags"></div>
+        </div>
+        <div class="st-row" id="stRow" role="group" aria-label="Recuerdos de estas fechas en años anteriores" hidden></div>
         <div class="hist-count" id="histCount"></div>
         <div id="histBody"></div>
         <div style="text-align:center;margin-top:1rem"><button class="btn" id="histMore" hidden>Cargar más</button></div>
@@ -515,6 +603,7 @@ body.typing{padding-bottom:0}
               <div class="seg" id="cfgMode"><button data-v="auto">Auto</button><button data-v="light">Claro</button><button data-v="dark">Oscuro</button></div></div>
             <div class="row"><div class="lbl">Tema</div>
               <div class="swatches" id="cfgAccent">
+                <button class="swatch" data-v="noche" style="background:#80c8ee" aria-label="Noche"></button>
                 <button class="swatch" data-v="dorado" style="background:#e0aa4a" aria-label="Dorado"></button>
                 <button class="swatch" data-v="arcano" style="background:#a98bf0" aria-label="Arcano"></button>
                 <button class="swatch" data-v="bosque" style="background:#6fcf8a" aria-label="Bosque"></button>
@@ -588,6 +677,9 @@ body.typing{padding-bottom:0}
     </main>
   </div>
 </div>
+
+<button type="button" id="fab" aria-label="Nueva entrada" data-ic="mas"></button>
+<dialog id="hoja" aria-labelledby="hojaT"><div id="hojaIn"></div></dialog>
 
 <div id="lightbox" role="dialog" aria-modal="true" aria-label="Visor">
   <div class="lb-top"><span id="lbTitle" class="sm"></span><button class="lb-btn" id="lbClose" aria-label="Cerrar">✕</button></div>
@@ -769,7 +861,7 @@ function dbDel(s, k) {
 }
 
 /* ═══════════════ estado ═══════════════ */
-const DEF_CFG = { mode: 'auto', accent: 'dorado', fontScale: 1, name: 'Edu', remOn: true, remHour: 21, apiUrl: '', apiKey: '', autoSync: true, device: '', hubUrl: '', hubKey: '' };
+const DEF_CFG = { mode: 'auto', accent: 'noche', fontScale: 1, name: 'Edu', remOn: true, remHour: 21, apiUrl: '', apiKey: '', autoSync: true, device: '', hubUrl: '', hubKey: '' };
 const S = {
   entries: new Map(),   // id → entrada (incluye borradas = tombstones)
   days: new Map(),      // fecha → { date, pill, tPill, dirty, rev, baseT }
@@ -778,7 +870,7 @@ const S = {
   view: 'yo', today: todayKey(), sel: todayKey(),
   calY: 0, calM: 0,
   stats: null,
-  hist: { q: '', filter: 'all', mode: 'list', limit: 30, tag: '' },
+  hist: { q: '', vista: 'lista', limit: 30, tag: '', diario: null },   // diario: null = todos · '' = el principal
   syncing: false, syncAgain: false, syncTimer: null, warnedRejected: false,
   hub: { cursor: 0, curMis: 0, mis: { defs: [], hechas: {}, sembrado: false }, lastOk: 0, sucias: new Set(), mark: {}, dias: {}, comidas: {}, bonus: {}, previo: {}, msg: '', busy: false, again: false, timer: null }
 };
@@ -794,7 +886,12 @@ function defaultAt(date) {
 const blankEntry = (date, at, id) => ({ v: 3, id: id || uid(), date, at: at || defaultAt(date), tAt: 0, text: '', tText: 0, mood: 0, tMood: 0, del: false, tDel: 0, media: [], dirty: false, rev: 0, baseT: 0 });
 const blankDay = date => ({ v: 3, date, pill: false, tPill: 0, dirty: false, rev: 0, baseT: 0 });
 const getDay = date => S.days.get(date) || blankDay(date);
-const hasText = e => e.text.trim().length > 0;
+/* Varios diarios: el nombre va en la primera línea del texto, entre corchetes («[Plantas]»), tal como quedó al importar de Day One.
+ * Así se sincroniza sin cambiar la planilla. Sin esa línea, la entrada es del diario principal. */
+const DIA_RE = /^\[(?=[^\]\n]*\p{L}{2})([^\[\]\n]{2,30})\](?:\n|$)/u;
+const diarioDe = t => { const m = DIA_RE.exec(t || ''); return m ? m[1] : ''; };
+const cuerpo = t => (t || '').replace(DIA_RE, '');
+const hasText = e => cuerpo(e.text).trim().length > 0;
 const liveMedia = e => e.media.filter(m => !m.deleted);
 const hasMedia = e => liveMedia(e).length > 0;
 const isWritten = e => !e.del && (hasText(e) || hasMedia(e));
@@ -1221,7 +1318,7 @@ async function pullAll() {
   if (changed.dates.size) afterRemote(changed);
 }
 /* Sugerencias de ánimo: Claude las anota en la hoja «claude» y aquí solo se muestran. El ánimo cambia únicamente si tocas «Usar». */
-const VERSION = 'v12';   // subirla junto con CACHE en sw.js
+const VERSION = 'v13';   // subirla junto con CACHE en sw.js
 const saveClaude = () => dbPut('meta', 'claude', { sug: S.claude.sug, no: S.claude.no, ok: S.claude.ok }).catch(onStorageError);
 /** La sugerencia vigente de una entrada, o null (si ya le pusiste ánimo, manda el tuyo). */
 function sugerencia(e) { return (e && !e.del && !e.mood && isWritten(e) && S.claude.sug[e.id]) || null; }
@@ -1270,7 +1367,7 @@ function renderClaude() {
   const box = $('#clLista'); box.textContent = '';
   for (const e of l.slice(0, 20)) {
     const b = document.createElement('button'), t = document.createElement('span'); b.type = 'button'; b.className = 'cl-it'; b.dataset.id = e.id;
-    t.textContent = `${fmtShort(e.date)} · ${e.text.replace(/\s+/g, ' ').trim().slice(0, 80) || '📷'}`; b.append(MOODS[C.sug[e.id].animo], t); box.append(b);
+    t.textContent = `${fmtShort(e.date)} · ${cuerpo(e.text).replace(/\s+/g, ' ').trim().slice(0, 80) || '📷'}`; b.append(MOODS[C.sug[e.id].animo], t); box.append(b);
   }
   $('#clBuscar').disabled = !configured();
 }
@@ -1285,7 +1382,7 @@ function bindClaude() {
   });
   $('#clLista').addEventListener('click', ev => {
     const b = ev.target.closest('.cl-it'), e = b && getE(b.dataset.id); if (!e) return;
-    goView('diario'); selectDay(e.date, e.id);
+    abrirEditor(e.id);
   });
 }
 function descartarSug(id) {
@@ -1889,9 +1986,10 @@ function setupKeyboard() {
     m.remove();
     const r = ta.getBoundingClientRect();
     const abajo = r.top + y + alto - ta.scrollTop, arriba = r.top + y - ta.scrollTop;
-    const vTop = (vv ? vv.offsetTop : 0) + 70, vBot = (vv ? vv.offsetTop + vv.height : window.innerHeight) - 28;
-    if (abajo > vBot) window.scrollBy(0, Math.ceil(abajo - vBot));
-    else if (arriba < vTop) window.scrollBy(0, Math.floor(arriba - vTop));
+    const sc = ta.closest('.entry.full .en-body'), caja = sc && sc.getBoundingClientRect(), mover = sc || window;
+    const vTop = caja ? caja.top + 10 : (vv ? vv.offsetTop : 0) + 70, vBot = caja ? caja.bottom - 14 : (vv ? vv.offsetTop + vv.height : window.innerHeight) - 28;
+    if (abajo > vBot) mover.scrollBy(0, Math.ceil(abajo - vBot));
+    else if (arriba < vTop) mover.scrollBy(0, Math.floor(arriba - vTop));
   };
   let raf = 0;
   const luego = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { estado(); cursorVisible(); }); };
@@ -1924,7 +2022,7 @@ function applyTheme() {
   const h = document.documentElement;
   h.dataset.theme = dark ? 'dark' : 'light'; h.dataset.accent = S.cfg.accent;
   h.style.fontSize = (16 * (S.cfg.fontScale || 1)) + 'px';
-  const tc = $('meta[name=theme-color]'); if (tc) tc.content = dark ? '#0f1117' : '#f1ead9';
+  const tc = $('meta[name=theme-color]'); if (tc) tc.content = getComputedStyle(h).getPropertyValue('--bg').trim();
 }
 
 function paintSync() {
@@ -2014,7 +2112,6 @@ function renderYo() {
   heat.innerHTML = `<div class="g">${cells}</div>`;
   heat.scrollLeft = heat.scrollWidth;
 
-  renderStoriesRow();
   const mem = sameDayOtherYears(S.today, true);
   $('#yoMemCard').hidden = !mem.length;
   renderMemList($('#yoMem'), mem, S.today, 4);
@@ -2075,7 +2172,11 @@ function renderEditorMeta() {
   }
   renderSaveState();
 }
-function autoGrow(ta) { ta.style.height = 'auto'; ta.style.height = Math.max(ta.scrollHeight + 4, parseInt(getComputedStyle(ta).minHeight) || 0) + 'px'; }
+function autoGrow(ta) {
+  const sc = ta.closest('.en-body'), y = sc ? sc.scrollTop : 0;
+  ta.style.height = 'auto'; ta.style.height = Math.max(ta.scrollHeight + 4, parseInt(getComputedStyle(ta).minHeight) || 0) + 'px';
+  if (sc && sc.scrollTop !== y) sc.scrollTop = y;
+}
 
 /** Quita entradas vacías que nunca se guardaron (por ejemplo, tocaste «Nueva entrada» y no escribiste nada). */
 function purgeEmpty(keep) {
@@ -2112,21 +2213,30 @@ function updateSummary(c, e) {
   $('.en-sm', c).textContent = MOODS[e.mood] || (sug ? '🤖' : '');
   $('.en-sug', c).hidden = !sug;
   if (sug) $('.en-sug span', c).textContent = `🤖 Claude sugiere ${MOODS[sug.animo]}${sug.motivo ? ' · ' + sug.motivo : ''}`;
-  const ta = $('.en-text', c), t = (ta ? ta.value : e.text).replace(/\s+/g, ' ').trim();
+  const ta = $('.en-text', c), t = (ta ? ta.value : cuerpo(e.text)).replace(/\s+/g, ' ').trim();
   $('.en-snip', c).textContent = t ? t.slice(0, 90) + (t.length > 90 ? '…' : '') : 'Entrada vacía';
   $('.en-snip', c).classList.toggle('empty', !t);
+  const em = $('.ef-emo', c); if (em.dataset.m !== String(e.mood)) { em.dataset.m = e.mood; if (e.mood) { em.className = 'ef-emo emo'; em.textContent = MOODS[e.mood]; } else { em.className = 'ef-emo'; em.innerHTML = icono('cara'); } }
+  const dn = $('.dia-n', c); dn.textContent = nombreDiario(c.dataset.dia); dn.style.setProperty('--dc', colorDiario(c.dataset.dia));
   const n = liveMedia(e).length;
   $('.en-mc', c).textContent = n ? `📷 ${n}` : '';
 }
 function buildEntryCard(e) {
   const c = document.createElement('div');
   c.className = 'entry'; c.dataset.id = e.id;
-  c.innerHTML = `<div class="en-sum" role="button" tabindex="0" aria-expanded="true">
+  c.innerHTML = `<div class="ef-top">
+      <button type="button" class="ef-ok" data-ef="ok" aria-label="Listo" data-ic="ok"></button>
+      <button type="button" data-ef="undo" aria-label="Deshacer" data-ic="undo"></button>
+      <button type="button" data-ef="redo" aria-label="Rehacer" data-ic="redo"></button>
+      <button type="button" data-ef="mas" aria-label="Más opciones" data-ic="puntos"></button>
+    </div>
+    <div class="en-sum" role="button" tabindex="0" aria-expanded="true">
       <span class="en-chev" aria-hidden="true">▾</span><b class="en-st"></b><span class="en-sm"></span><span class="en-snip"></span><span class="en-mc"></span>
     </div>
     <div class="en-body"><div class="en-head">
       <input type="time" class="en-time" aria-label="Hora de la entrada">
       <input type="date" class="en-date" aria-label="Fecha de la entrada">
+      <button type="button" class="ef-dia" data-ef="dia" aria-label="Cambiar de diario"><span class="dia-n"></span></button>
       <span class="en-state muted sm"></span>
       <button type="button" class="ib en-del" aria-label="Eliminar entrada" title="Eliminar entrada">🗑</button>
     </div>
@@ -2146,8 +2256,14 @@ function buildEntryCard(e) {
       <label class="btn only-touch">📸 Cámara<input class="en-cam" type="file" accept="image/*" capture="environment" hidden></label>
     </div>
     <div class="gallery en-gallery"></div>
-    <div class="actions en-actions"><button type="button" class="btn primary en-save">Guardar entrada</button></div></div>`;
-  const ta = $('.en-text', c); ta.value = e.text;
+    <div class="actions en-actions"><button type="button" class="btn primary en-save">Guardar entrada</button></div></div>
+    <div class="ef-bar"><div>
+      <button type="button" data-ef="fotos"><span data-ic="fotos"></span>Fotos</button>
+      <button type="button" data-ef="plantillas"><span data-ic="plantilla"></span>Plantillas</button>
+      <button type="button" data-ef="animo"><span class="ef-emo"></span>Ánimo</button>
+      <button type="button" data-ef="mas"><span data-ic="puntos"></span>Más</button>
+    </div></div>`;
+  const ta = $('.en-text', c); ta.value = cuerpo(e.text); c.dataset.dia = diarioDe(e.text); pintarIconos(c);
   $('.en-time', c).value = timeInput(e.at); $('.en-date', c).value = e.date;
   return c;
 }
@@ -2164,13 +2280,14 @@ function renderDay(focusId) {
     setOpen(c, S.open.has(e.id) || !isWritten(e) || list.length === 1, false);
   }
   renderCalendar(); renderEditorMeta(); renderMeals(); resetMealForm(); renderDayMem();
+  if (S.ed) { const c = cardOf(S.ed); if (c) { ponerCompleta(c); return; } cerrarEditor(); }
   if (focusId) { const c = cardOf(focusId); if (c) { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); $('.en-text', c).focus(); } }
 }
 function loadDay(date, focusId) {
   if (date !== S.sel) S.open = new Set();
   S.sel = date;
   const d = parseKey(date); S.calY = d.getFullYear(); S.calM = d.getMonth();
-  purgeEmpty();
+  purgeEmpty(S.ed);
   renderDay(focusId);
 }
 function selectDay(date, focusId) {
@@ -2182,9 +2299,7 @@ function selectDay(date, focusId) {
 async function addEntryToDay() {
   saveDraft.flush();
   const empty = dayEntries(S.sel).find(e => !isWritten(e) && !e.mood);
-  if (empty) { renderDay(empty.id); return; }
-  const e = await newEntry(S.sel);
-  renderDay(e.id);
+  abrirEditor((empty || await newEntry(S.sel)).id, { foco: true });
 }
 
 // Un <video> desconectado del DOM sigue pidiendo su blob: hay que soltarle el src ANTES de revocar la URL
@@ -2275,7 +2390,7 @@ function renderMemList(box, list, refDate, max) {
     const when = yrs > 0 ? `Hace ${yrs} ${plural(yrs, 'año', 'años')}` : `${-yrs} ${plural(-yrs, 'año', 'años')} después`;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'mem'; b.dataset.d = x.date; b.dataset.id = x.id;
     const h = document.createElement('b'); h.textContent = `${when} · ${fmtShort(x.date)} · ${fmtTime(x.at)}${MOODS[x.mood] ? ' ' + MOODS[x.mood] : ''}`;
-    const p = document.createElement('p'); p.textContent = hasText(x) ? x.text.trim() : '📷 Recuerdo con fotos o videos';
+    const p = document.createElement('p'); p.textContent = hasText(x) ? cuerpo(x.text).trim() : '📷 Recuerdo con fotos o videos';
     b.append(h, p);
     const tg = entryTags(x.text); if (tg.size) { const w = tagChips(tg); w.className = 'mem-tags'; b.append(w); }
     box.append(b);
@@ -2312,8 +2427,8 @@ function storyGroups(hoy) {
     const conFoto = l.find(x => liveMedia(x.e).some(m => m.type !== 'video')), slides = [];
     for (const { e, dist } of l.slice(0, ST_MAX).sort((a, b) => byTime(a.e, b.e))) {
       const ms = liveMedia(e).slice(0, ST_FOTOS), base = { e, mismo: dist === 0 };
-      if (ms.length) ms.forEach((m, i) => slides.push({ ...base, m, texto: i ? '' : e.text.trim() }));
-      else slides.push({ ...base, m: null, texto: e.text.trim() });
+      if (ms.length) ms.forEach((m, i) => slides.push({ ...base, m, texto: i ? '' : cuerpo(e.text).trim() }));
+      else slides.push({ ...base, m: null, texto: cuerpo(e.text).trim() });
     }
     return { anio, hace: Y - anio, slides, portada: conFoto ? liveMedia(conFoto.e).find(m => m.type !== 'video') : null, icono: MOODS[l[0].e.mood] || '📖' };
   });
@@ -2372,7 +2487,7 @@ function closeStories(fromPop, despues) {
   if (!ST.open) return;
   ST.open = false; stLimpiar();
   $('#stories').classList.remove('open'); $('.shell').inert = false; document.body.style.overflow = '';
-  if (S.view === 'yo') { renderStoriesRow(); const r = $(`.st-ring[data-y="${ST.foco}"]`); if (r && !despues) r.focus({ preventScroll: true }); }
+  if (S.view === 'historial') { renderStoriesRow(); const r = $(`.st-ring[data-y="${ST.foco}"]`); if (r && !despues) r.focus({ preventScroll: true }); }
   if (!fromPop && history.state && history.state.st) { ST.alCerrar = despues || null; history.back(); }
   else if (despues) despues();
 }
@@ -2446,7 +2561,7 @@ function bindStories() {
   $('#stPrev').addEventListener('click', () => stepStory(-1));
   $('#stNext').addEventListener('click', () => stepStory(1));
   $('#stories').addEventListener('click', ev => { if (ev.target.id === 'stories') closeStories(); });
-  $('#stOpen').addEventListener('click', () => { const e = ST.grupos[ST.g].slides[ST.i].e; closeStories(false, () => { selectDay(e.date, e.id); goView('diario'); }); });
+  $('#stOpen').addEventListener('click', () => { const e = ST.grupos[ST.g].slides[ST.i].e; closeStories(false, () => abrirEditor(e.id)); });
   // tocar: izquierda = anterior, resto = siguiente · mantener: pausa · deslizar: otro año · hacia abajo: cerrar
   const st = $('#stStage'); let t = null;
   st.addEventListener('contextmenu', ev => ev.preventDefault());
@@ -2481,71 +2596,283 @@ function snippetNodes(text, q) {
   out.push(document.createTextNode(text.slice(e, to) + (to < text.length ? '…' : '')));
   return out;
 }
+/* íconos de línea (24×24) */
+const ICONOS = {
+  ok: 'M5 12.5l4.5 4.5L19 7.5', undo: 'M8 5L4 9l4 4M4 9h10a5 5 0 010 10H8', redo: 'M16 5l4 4-4 4M20 9H10a5 5 0 000 10h6', puntos: 'M12 4.4a.6.6 0 100 1.2.6.6 0 000-1.2M12 11.4a.6.6 0 100 1.2.6.6 0 000-1.2M12 18.4a.6.6 0 100 1.2.6.6 0 000-1.2',
+  fotos: 'M8 4h10a2 2 0 012 2v10M4 9a2 2 0 012-2h8a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2zM4 17l4-4 5 5M12.5 11v.01', plantilla: 'M19 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h7M8 10h4M8 14h3M18.5 3.5l2 2L14 12l-2.5.5L12 10z',
+  cara: 'M12 3a9 9 0 100 18 9 9 0 000-18M8.5 14.5a4.5 4.5 0 007 0M9 9.5v.01M15 9.5v.01', camara: 'M4 8h3l2-3h6l2 3h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1M12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7',
+  tema: 'M4 4h8l8 8a1.5 1.5 0 010 2l-6 6a1.5 1.5 0 01-2 0l-8-8zM8 8v.01', libro: 'M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14', libros: 'M4 4h4v16H4zM8 4h4v16H8zM13.5 5.2l3.8-1 3.8 15-3.8 1z',
+  basura: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', lupa: 'M11 4a7 7 0 100 14 7 7 0 000-14M16 16l4.5 4.5', mas: 'M12 5v14M5 12h14', cal: 'M5 6h14a1 1 0 011 1v12a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1M4 10.5h16M8 3.5V7M16 3.5V7M8 14v.01M12 14v.01M16 14v.01M8 17v.01M12 17v.01',
+  yo: 'M12 4a4 4 0 100 8 4 4 0 000-8M4.5 20.5a7.5 7.5 0 0115 0', ajustes: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4'
+};
+const icono = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONOS[n]}"/></svg>`;
+function pintarIconos(raiz) { $$('[data-ic]', raiz).forEach(x => { x.innerHTML = icono(x.dataset.ic); x.removeAttribute('data-ic'); }); }
+
+/* ── diarios ── */
+const nombreDiario = d => d || 'Diario';
+const COLORES = ['#b07ce8', '#f0a03c', '#2bb8b0', '#e667a8', '#8c9a3a', '#6f86e8'];
+function colorDiario(d) {
+  const fijo = { '': '#2f95d8', plantas: '#2ecc71', recuerdos: '#f86a6a' }[norm(d)];
+  if (fijo) return fijo;
+  let n = 0; for (const ch of d) n = (n * 31 + ch.codePointAt(0)) >>> 0;
+  return COLORES[n % COLORES.length];
+}
+/** Los diarios que existen: los que aparecen en tus entradas más los que creaste y aún están vacíos. */
+function listaDiarios() {
+  const m = new Map([['', 0]]);
+  for (const d of S.cfg.diarios || []) m.set(d, 0);
+  for (const e of liveEntries()) if (isWritten(e)) { const d = diarioDe(e.text); m.set(d, (m.get(d) || 0) + 1); }
+  return [...m].map(([d, n]) => ({ d, n })).sort((a, b) => (a.d ? 1 : 0) - (b.d ? 1 : 0) || a.d.localeCompare(b.d, 'es'));
+}
+async function crearDiario(nombre) {
+  const d = nombre.replace(/[[\]\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 30).trim();
+  if (diarioDe(`[${d}]`) !== d || !d) { toast('Escribe un nombre de al menos dos letras.'); return null; }
+  const ya = listaDiarios().find(x => norm(nombreDiario(x.d)) === norm(d));
+  if (ya) return ya.d;
+  S.cfg.diarios = [...(S.cfg.diarios || []), d]; await saveCfg();
+  return d;
+}
+/** El texto completo de una tarjeta: lo que se ve más la marca de su diario. */
+function textoDe(c) {
+  const t = $('.en-text', c).value, d = c.dataset.dia, e = getE(c.dataset.id);
+  return d && (t.trim() || (e && hasMedia(e))) ? `[${d}]\n${t}` : t;
+}
+
+/* ── hoja inferior ── */
+function abrirHoja(titulo, armar) {
+  const h = $('#hoja'), box = $('#hojaIn'); box.textContent = '';
+  const t = document.createElement('h2'); t.id = 'hojaT'; t.textContent = titulo; box.append(t);
+  armar(box, () => h.close());
+  if (!h.open) h.showModal();
+}
+function filaHoja(box, { ic, dia, texto, sub, on, malo }, fn) {
+  const b = document.createElement('button'), s = document.createElement('span'); b.type = 'button'; b.className = 'hj' + (malo ? ' malo' : '');
+  if (ic) b.innerHTML = icono(ic);
+  if (dia !== undefined) { const k = document.createElement('span'); k.className = 'tapa'; k.style.setProperty('--dc', dia === null ? 'var(--dim)' : colorDiario(dia)); b.append(k); }
+  s.textContent = texto; if (sub) { const m = document.createElement('small'); m.textContent = sub; s.append(m); }
+  if (on !== undefined) b.setAttribute('aria-pressed', String(on));
+  b.append(s); b.addEventListener('click', fn); box.append(b);
+}
+function formHoja(box, etiqueta, boton, fn) {
+  const f = document.createElement('form'), i = document.createElement('input'), b = document.createElement('button');
+  f.className = 'hj-f'; i.type = 'text'; i.maxLength = 30; i.placeholder = etiqueta; i.setAttribute('aria-label', etiqueta); b.className = 'btn primary'; b.textContent = boton;
+  f.append(i, b); f.addEventListener('submit', ev => { ev.preventDefault(); if (i.value.trim()) fn(i.value.trim()); }); box.append(f);
+}
+function hojaDiarios() {
+  const elegir = d => { S.hist.diario = d; S.hist.limit = 30; $('#hoja').close(); renderHistorial(); window.scrollTo(0, 0); };
+  abrirHoja('Diarios', box => {
+    const l = listaDiarios(), n = l.reduce((a, x) => a + x.n, 0), cuenta = k => `${k} ${plural(k, 'entrada', 'entradas')}`;
+    filaHoja(box, { dia: null, texto: 'Todas las entradas', sub: cuenta(n), on: S.hist.diario === null }, () => elegir(null));
+    for (const x of l) filaHoja(box, { dia: x.d, texto: nombreDiario(x.d), sub: cuenta(x.n), on: S.hist.diario === x.d }, () => elegir(x.d));
+    formHoja(box, 'Nuevo diario', 'Crear', async v => { const d = await crearDiario(v); if (d !== null) elegir(d); });
+  });
+}
+
+/* ── editor a pantalla completa ── */
+S.ed = null;
+function ponerCompleta(c) {
+  document.body.classList.add('editando'); c.classList.add('full');
+  setOpen(c, true, false); updateSummary(c, getE(c.dataset.id)); renderSaveState();
+}
+/** Abre una entrada a pantalla completa. Al cerrarla vuelves a donde estabas. */
+function abrirEditor(id, { foco = false, dia } = {}) {
+  const e = getE(id); if (!e || e.del || S.ed) return;
+  S.edVolver = { v: S.view, y: window.scrollY };
+  saveDraft.flush();
+  if (S.sel !== e.date) S.open = new Set();
+  S.sel = e.date; S.ed = id;
+  goView('diario');
+  const c = cardOf(id); if (!c) { quitarEditor(); return; }
+  if (dia) { c.dataset.dia = dia; updateSummary(c, e); }
+  try { history.pushState({ ed: 1 }, ''); } catch (err) {}
+  if (foco) $('.en-text', c).focus();
+}
+function cerrarEditor() { if (S.ed && history.state && history.state.ed) history.back(); else volverDelEditor(); }
+function quitarEditor() {
+  saveDraft.flush(); S.ed = null; document.body.classList.remove('editando');
+  if ($('#hoja').open) $('#hoja').close();
+  $$('.entry.full').forEach(c => c.classList.remove('full'));
+}
+function volverDelEditor() {
+  if (!S.ed) return;
+  const a = S.edVolver; quitarEditor(); goView(a.v); window.scrollTo(0, a.y);
+}
+async function nuevaEntrada() {
+  const vacia = dayEntries(S.today).find(e => !isWritten(e) && !e.mood && !e.text), e = vacia || await newEntry(S.today);
+  e.at = defaultAt(S.today);
+  abrirEditor(e.id, { foco: true, dia: S.hist.diario || '' });
+}
+const PLANTILLAS = [
+  ['Mi día', 'Una frase por línea', 'Lo mejor de hoy:\nLo que costó:\nMañana quiero:'],
+  ['Tres cosas buenas', 'Pequeñas también cuentan', 'Hoy me gustó:\n1. \n2. \n3. '],
+  ['Descarga mental', 'Sacar todo de la cabeza', 'Lo que me está dando vueltas:\n\nLo que puedo soltar:\n\nEl siguiente paso más chico:'],
+  ['Plantas', 'Bitácora de cuidados', 'Planta:\nCómo la veo:\nQué hice:'],
+  ['Recuerdo', 'Algo que no quieres olvidar', 'Dónde estaba:\nCon quién:\nQué sentí:']
+];
+/** Agrega texto donde está el cursor (o al final) como si lo hubieras escrito tú. */
+function insertar(id, txt, alFinal) {
+  const c = cardOf(id); if (!c) return;
+  const ta = $('.en-text', c); ta.focus();
+  if (alFinal) { ta.setSelectionRange(ta.value.length, ta.value.length); if (ta.value.trim()) txt = (ta.value.endsWith('\n') ? '\n' : '\n\n') + txt; }
+  else if (ta.selectionStart && !/\s/.test(ta.value[ta.selectionStart - 1])) txt = ' ' + txt;
+  if (!document.execCommand('insertText', false, txt)) { ta.setRangeText(txt, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); }
+}
+function accionEditor(a, id) {
+  const c = cardOf(id), h = $('#hoja');
+  if (a === 'ok') cerrarEditor();
+  else if (a === 'undo' || a === 'redo') { $('.en-text', c).focus(); document.execCommand(a); }
+  else if (a === 'fotos') $('.en-file', c).click();
+  else if (a === 'plantillas') abrirHoja('Plantillas', box => { for (const [n, sub, t] of PLANTILLAS) filaHoja(box, { ic: 'plantilla', texto: n, sub }, () => { h.close(); insertar(id, t, true); }); });
+  else if (a === 'animo') abrirHoja('¿Cómo te sentías?', box => {
+    const f = document.createElement('div'); f.className = 'hj-e';
+    ['Muy mal', 'Mal', 'Normal', 'Bien', 'Muy bien'].forEach((n, i) => {
+      const b = document.createElement('button'), on = getE(id).mood === i + 1; b.type = 'button'; b.textContent = MOODS[i + 1]; b.setAttribute('aria-label', n); b.setAttribute('aria-pressed', String(on));
+      b.addEventListener('click', () => { h.close(); setMood(id, on ? 0 : i + 1); }); f.append(b);
+    });
+    box.append(f);
+  });
+  else if (a === 'dia') abrirHoja('Guardar en', box => {
+    const mover = d => { h.close(); c.dataset.dia = d; updateSummary(c, getE(id)); setText(id, textoDe(c)); };
+    for (const x of listaDiarios()) filaHoja(box, { dia: x.d, texto: nombreDiario(x.d), on: c.dataset.dia === x.d }, () => mover(x.d));
+    formHoja(box, 'Nuevo diario', 'Crear', async v => { const d = await crearDiario(v); if (d !== null) mover(d); });
+  });
+  else if (a === 'tema') abrirHoja('Agregar tema', box => {
+    const w = document.createElement('div'), poner = t => { h.close(); insertar(id, '#' + t + ' '); }; w.className = 'hj-c';
+    for (const t of allTags().slice(0, 24)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '#' + t.label; b.addEventListener('click', () => poner(t.label)); w.append(b); }
+    box.append(w); formHoja(box, 'Otro tema', 'Agregar', v => poner(v.replace(/^#/, '').replace(/[^\p{L}\p{N}_-]+/gu, '-')));
+  });
+  else if (a === 'mas') abrirHoja('Más opciones', box => {
+    filaHoja(box, { ic: 'camara', texto: 'Cámara' }, () => { h.close(); $('.en-cam', c).click(); });
+    filaHoja(box, { ic: 'tema', texto: 'Tema', sub: 'Para agrupar, como #familia' }, () => accionEditor('tema', id));
+    filaHoja(box, { ic: 'libros', texto: 'Mover a otro diario', sub: nombreDiario(c.dataset.dia) }, () => accionEditor('dia', id));
+    filaHoja(box, { ic: 'cal', texto: 'Ver el día completo', sub: 'Pastilla, comidas y otras entradas' }, () => { h.close(); S.edVolver = { v: 'diario', y: 0 }; cerrarEditor(); });
+    filaHoja(box, { ic: 'basura', texto: 'Eliminar entrada', malo: true }, () => { h.close(); $('.en-del', c).click(); });
+  });
+}
+
+/* ── lista, calendario y fotos ── */
+let histSig = '';
+const alFinalDelCalendario = () => { const h = S.hist.vista === 'cal' && $('.cm-g .hoy'); if (h) h.scrollIntoView({ block: 'center' }); };
 function renderHistorial() {
+  const h = S.hist, q = norm(h.q.trim());
+  if (h.diario && !listaDiarios().some(x => x.d === h.diario)) h.diario = null;
+  $('#topTitle').textContent = h.diario === null ? 'Todas las entradas' : nombreDiario(h.diario);
+  $$('#view-historial [role=tab]').forEach(b => { const on = b.dataset.t === h.vista; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+  // Cada palabra debe aparecer (en cualquier orden). Una palabra con # busca ese tema.
+  const terms = q.split(/\s+/).filter(Boolean), tags = allTags();
+  if (h.tag && !tags.some(t => t.k === h.tag)) h.tag = '';
+  const tagTerms = terms.filter(t => t[0] === '#' && t.length > 1).map(t => tagKey(t.slice(1))), wordTerms = terms.filter(t => t[0] !== '#');
+  const wantTags = h.tag ? [...tagTerms, h.tag] : tagTerms, filtering = !!(q || h.tag);
+  let list = liveEntries().filter(e => isWritten(e) && (h.diario === null || diarioDe(e.text) === h.diario));
+  if (wordTerms.length) list = list.filter(e => { const t = norm(cuerpo(e.text)); return wordTerms.every(w => t.includes(w)); });
+  if (wantTags.length) list = list.filter(e => { const tg = entryTags(e.text); return wantTags.every(k => tg.has(k)); });
+  list.sort((a, b) => a.date === b.date ? -byTime(a, b) : a.date < b.date ? 1 : -1);
+
+  if (h.vista === 'lista' && !filtering && h.diario === null) renderStoriesRow(); else { $('#stRow').hidden = true; ST.rowSig = ''; }
+  // se redibuja con cada cambio y sincronización: si nada de lo visible cambió, no se tocan las fotos ni el desplazamiento
+  const sig = JSON.stringify([h, q, S.today, configured(), tags.map(t => [t.k, t.n]), list.map(e => [e.id, e.date, e.at, e.tText, e.text.length, e.mood, liveMedia(e).map(m => [m.id, m.remoteId])])]);
+  if (sig === histSig) return;
+  histSig = sig;
   releaseMedia($('#histBody'));
   histUrls.forEach(u => URL.revokeObjectURL(u)); histUrls = [];
-  const hgen = ++histGen, trackH = u => { if (hgen !== histGen) return false; histUrls.push(u); return true; };
-  const h = S.hist, q = norm(h.q.trim());
-  $$('#histFilter button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === h.filter)));
-  $$('#histMode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === h.mode)));
-  let list = liveEntries().filter(e => h.filter === 'text' ? hasText(e) : h.filter === 'media' ? hasMedia(e) : isWritten(e));
-  // Cada palabra debe aparecer (en cualquier orden). Una palabra con # busca ese tema.
-  const terms = q.split(/\s+/).filter(Boolean);
-  const tagTerms = terms.filter(t => t[0] === '#' && t.length > 1).map(t => tagKey(t.slice(1)));
-  const wordTerms = terms.filter(t => t[0] !== '#');
-  const wantTags = h.tag ? [...tagTerms, h.tag] : tagTerms;
-  if (wordTerms.length) list = list.filter(e => { const t = norm(e.text); return wordTerms.every(w => t.includes(w)); });
-  if (wantTags.length) list = list.filter(e => { const tg = entryTags(e.text); return wantTags.every(k => tg.has(k)); });
-  list.sort((a, b) => -byTime(a, b));
-  const hl = wordTerms[0] || '';
-  // barra de temas
-  const tb = $('#histTags'), tags = allTags();
-  if (h.tag && !tags.some(t => t.k === h.tag)) h.tag = '';
-  tb.textContent = '';
-  if (tags.length) {
-    const l = document.createElement('span'); l.className = 'tb-l'; l.textContent = 'Temas:'; tb.append(l);
-    for (const t of tags.slice(0, 30)) {
-      const b = document.createElement('button'); b.type = 'button'; b.dataset.tag = t.k; b.setAttribute('aria-pressed', String(h.tag === t.k));
-      b.textContent = '#' + t.label; const n = document.createElement('small'); n.textContent = t.n; b.append(n); tb.append(b);
-    }
-  } else {
-    const l = document.createElement('span'); l.className = 'tb-l'; l.textContent = 'Tip: escribe #tema en tus entradas (ej.: #trabajo, #gatos) y aquí podrás filtrar por tema.'; tb.append(l);
+  const hgen = ++histGen, track = u => { if (hgen !== histGen) return false; histUrls.push(u); return true; };
+
+  const tb = $('#histTags'); tb.textContent = '';
+  for (const t of tags.slice(0, 30)) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.tag = t.k; b.setAttribute('aria-pressed', String(h.tag === t.k));
+    b.textContent = '#' + t.label; const n = document.createElement('small'); n.textContent = t.n; b.append(n); tb.append(b);
   }
-  const filtering = !!(q || h.tag);
-  $('#histCount').textContent = filtering ? (list.length ? `${list.length} ${plural(list.length, 'entrada encontrada', 'entradas encontradas')}` : '') : '';
+  $('#histCount').textContent = filtering && list.length ? `${list.length} ${plural(list.length, 'entrada encontrada', 'entradas encontradas')}` : '';
   const body = $('#histBody'); body.textContent = '';
   let more = false;
-  if (!list.length) {
-    body.innerHTML = `<div class="empty-state"><div class="big">🕯️</div><p>${filtering ? 'No encontré nada con esa búsqueda.' : 'Aquí aparecerán tus entradas cuando empieces a escribir.'}</p></div>`;
-  } else if (h.mode === 'list') {
-    const wrap = document.createElement('div'); wrap.className = 'hlist';
+  const vacio = (i, t) => { body.innerHTML = `<div class="empty-state"><div class="big">${i}</div><p>${t}</p></div>`; };
+  if (h.vista === 'cal') renderMeses(body, list);
+  else if (!list.length) vacio('📖', filtering ? 'No encontré nada con esa búsqueda.' : 'Aquí aparecerán tus entradas. Toca + para escribir la primera.');
+  else if (h.vista === 'lista') {
+    let mes = '', caja;
     for (const e of list.slice(0, h.limit)) {
-      const c = document.createElement('div'); c.className = 'hcard'; c.dataset.d = e.date; c.dataset.id = e.id; c.tabIndex = 0; c.setAttribute('role', 'link');
-      const hh = document.createElement('div'); hh.className = 'hh';
-      const a = document.createElement('span'); a.textContent = fmtShort(e.date) + ' · ' + fmtTime(e.at);
-      const b = document.createElement('span'); b.textContent = MOODS[e.mood] || '';
-      hh.append(a, b); c.append(hh);
-      const p = document.createElement('p'); p.append(...(hasText(e) ? snippetNodes(e.text, hl) : [document.createTextNode('📷 Solo fotos o videos')])); c.append(p);
-      const tg = entryTags(e.text); if (tg.size) c.append(tagChips(tg));
-      const ms = liveMedia(e);
-      if (ms.length) {
-        const hm = document.createElement('div'); hm.className = 'hm';
-        ms.slice(0, 4).forEach((m, i) => hm.append(makeTile(m, { track: trackH, open: () => { selectDay(e.date); goView('diario'); openLightbox(e.id, i); } })));
-        c.append(hm);
+      if (e.date.slice(0, 7) !== mes) {
+        mes = e.date.slice(0, 7); const t = document.createElement('div'); t.className = 'dl-mes'; t.setAttribute('role', 'heading'); t.setAttribute('aria-level', '2'); t.textContent = fmtMonth(+mes.slice(0, 4), +mes.slice(5) - 1);
+        caja = document.createElement('div'); caja.className = 'dl'; body.append(t, caja);
       }
-      wrap.append(c);
+      caja.append(filaEntrada(e, wordTerms[0] || '', track));
     }
-    body.append(wrap); more = list.length > h.limit;
+    more = list.length > h.limit;
   } else {
-    const items = [];
-    for (const e of list) liveMedia(e).forEach((m, i) => items.push({ e, m, i }));
-    const g = document.createElement('div'); g.className = 'ggrid';
-    for (const it of items.slice(0, h.limit * 2)) g.append(makeTile(it.m, { track: trackH, open: () => { selectDay(it.e.date); goView('diario'); openLightbox(it.e.id, it.i); } }));
-    if (!items.length) body.innerHTML = '<div class="empty-state"><div class="big">📷</div><p>Aún no hay fotos ni videos. Agrégalos desde el Diario.</p></div>';
-    else body.append(g);
-    more = items.length > h.limit * 2;
+    const items = []; for (const e of list) for (const m of liveMedia(e)) items.push({ e, m });
+    if (!items.length) vacio('📷', 'Aún no hay fotos ni videos aquí.');
+    else {
+      const g = document.createElement('div'); g.className = 'fgrid';
+      for (const { e, m } of items.slice(0, h.limit)) {
+        const t = makeTile(m, { track, open: () => abrirEditor(e.id) }), f = document.createElement('span'), b = document.createElement('b'), d = parseKey(e.date);
+        t.setAttribute('aria-label', `${m.type === 'video' ? 'Video' : 'Foto'} del ${fmtLong(e.date)}`);
+        f.className = 'fe'; b.textContent = d.getDate(); f.append(b, fmtMonth(d.getFullYear(), d.getMonth())); t.append(f); g.append(t);
+      }
+      body.append(g); more = items.length > h.limit;
+    }
   }
   $('#histMore').hidden = !more;
+}
+/** Una entrada en la lista: fecha, tres líneas de texto y hasta tres fotos. */
+function filaEntrada(e, hl, track) {
+  const c = document.createElement('div'), d = parseKey(e.date), dia = diarioDe(e.text), ms = liveMedia(e);
+  c.className = 'di' + (ms.length ? ' fotos' : ''); c.dataset.id = e.id; c.tabIndex = 0; c.setAttribute('role', 'button');
+  const f = document.createElement('div'), n = document.createElement('b'); f.className = 'di-f'; n.textContent = d.getDate();
+  f.append(d.toLocaleDateString('es-CL', { weekday: 'short' }).replace('.', '').toUpperCase(), n);
+  const x = document.createElement('div'), p = document.createElement('p'), m = document.createElement('div'), dn = document.createElement('b'); x.className = 'di-t'; m.className = 'di-m';
+  const t = cuerpo(e.text).trim(), i = t.indexOf('\n'), l1 = (i < 0 ? t : t.slice(0, i)).trim(), tit = /^#{1,3}\s/.test(l1) || (i > 0 && l1.length <= 60);
+  if (hl) p.append(...snippetNodes(t, hl));
+  else if (!t) p.textContent = ms.some(k => k.type === 'video') ? 'Fotos y videos' : plural(ms.length, 'Una foto', `${ms.length} fotos`);
+  else if (tit) { const b = document.createElement('b'); b.textContent = l1.replace(/^#{1,3}\s+/, ''); p.append(b, i < 0 ? '' : t.slice(i).replace(/\s+/g, ' ').trim().slice(0, 200)); }
+  else p.textContent = t.replace(/\s+/g, ' ').slice(0, 240);
+  dn.textContent = nombreDiario(dia); dn.style.setProperty('--dc', colorDiario(dia));
+  m.append(dn, ` · ${fmtTime(e.at)}${MOODS[e.mood] ? ' · ' + MOODS[e.mood] : sugerencia(e) ? ' · 🤖' : ''}`);
+  x.append(p, m); c.append(f, x);
+  if (ms.length) { const g = document.createElement('div'), k = Math.min(3, ms.length); g.className = 'colg n' + k; ms.slice(0, 3).forEach(y => { const tl = makeTile(y, { track, open: () => abrirEditor(e.id) }); tl.tabIndex = -1; g.append(tl); }); c.append(g); }
+  return c;
+}
+/** Calendario continuo, desde tu primera entrada hasta este mes. */
+function renderMeses(body, list) {
+  const por = new Map(); for (const e of list) { const x = por.get(e.date) || { n: 0, f: false, id: e.id }; x.n++; x.f = x.f || hasMedia(e); por.set(e.date, x); }
+  const ini = list.length ? list[list.length - 1].date : S.today, ult = list.length && list[0].date > S.today ? list[0].date : S.today;
+  let y = +ini.slice(0, 4), m = +ini.slice(5, 7) - 1; const fy = +ult.slice(0, 4), fm = +ult.slice(5, 7) - 1;
+  for (; y < fy || (y === fy && m <= fm); m === 11 ? (y++, m = 0) : m++) {
+    const c = document.createElement('div'), t = document.createElement('div'), g = document.createElement('div');
+    c.className = 'cm'; t.className = 'dl-mes'; t.setAttribute('role', 'heading'); t.setAttribute('aria-level', '2'); t.textContent = fmtMonth(y, m); g.className = 'cm-g';
+    for (let d = 1, dim = new Date(y, m + 1, 0).getDate(); d <= dim; d++) {
+      const k = `${y}-${pad(m + 1)}-${pad(d)}`, x = por.get(k), b = document.createElement('button');
+      b.type = 'button'; b.textContent = d; b.dataset.d = k; if (x && x.n === 1) b.dataset.id = x.id;
+      b.className = (x ? 'w' : '') + (x && x.f ? ' f' : '') + (k === S.today ? ' hoy' : ''); b.disabled = k > S.today && !x;
+      b.setAttribute('aria-label', fmtLong(k) + (x ? `, ${x.n} ${plural(x.n, 'entrada', 'entradas')}${x.f ? ', con fotos' : ''}` : ''));
+      if (d === 1) b.style.gridColumnStart = (new Date(y, m, 1).getDay() + 6) % 7 + 1;
+      g.append(b);
+    }
+    c.append(t, g); body.append(c);
+  }
+}
+function bindLinea() {
+  const tabs = $('#view-historial [role=tablist]');
+  const ver = t => { S.hist.vista = t; S.hist.limit = 30; window.scrollTo(0, 0); renderHistorial(); alFinalDelCalendario(); };
+  tabs.addEventListener('click', ev => { const b = ev.target.closest('[role=tab]'); if (b) ver(b.dataset.t); });
+  tabs.addEventListener('keydown', ev => {
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    const l = $$('[role=tab]', tabs), b = l[(l.indexOf(document.activeElement) + (ev.key === 'ArrowRight' ? 1 : l.length - 1)) % l.length]; b.focus(); ver(b.dataset.t);
+  });
+  $('#histDiarios').addEventListener('click', hojaDiarios);
+  $('#histLupa').addEventListener('click', ev => {
+    const on = $('#histBusca').hidden; $('#histBusca').hidden = !on; ev.currentTarget.setAttribute('aria-expanded', String(on));
+    if (on) { window.scrollTo(0, 0); $('#histQ').focus(); } else { S.hist.q = ''; S.hist.tag = ''; $('#histQ').value = ''; renderHistorial(); }
+  });
+  const body = $('#histBody');
+  const abrir = t => {
+    const f = t.closest('.di'), d = t.closest('.cm-g button');
+    if (f) abrirEditor(f.dataset.id); else if (d && d.dataset.id) abrirEditor(d.dataset.id); else if (d) { selectDay(d.dataset.d); goView('diario'); }
+  };
+  body.addEventListener('click', ev => abrir(ev.target));
+  body.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.di')) { ev.preventDefault(); abrir(ev.target); } });
+  if ('IntersectionObserver' in window) new IntersectionObserver(l => { if (l[0].isIntersecting) $('#histMore').click(); }, { rootMargin: '600px' }).observe($('#histMore'));
+  $('#fab').addEventListener('click', nuevaEntrada);
+  const h = $('#hoja'); h.addEventListener('click', ev => { if (ev.target === h) h.close(); });
 }
 
 /* ═══════════════ AJUSTES ═══════════════ */
@@ -2632,21 +2959,22 @@ async function showLb() {
 function lbStep(d) { if (LB.list.length < 2) return; LB.i = (LB.i + d + LB.list.length) % LB.list.length; showLb(); }
 
 /* ═══════════════ navegación y eventos ═══════════════ */
-const VIEWS = { yo: ['Hoja de personaje', 'Tu progreso y las misiones de hoy'], diario: ['Diario', ''], historial: ['Historial', 'Busca entre tus recuerdos'], config: ['Ajustes', ''] };
+const VIEWS = { yo: ['Hoja de personaje', 'Tu progreso y las misiones de hoy'], diario: ['Mi día', ''], historial: ['Todas las entradas', ''], config: ['Ajustes', ''] };
 const saveDraft = debounce(() => {
   const id = S.draftId; if (!id) return;
-  const c = cardOf(id), t = c ? $('.en-text', c).value : S.draftText;
+  const c = cardOf(id), t = c ? textoDe(c) : S.draftText;
   setText(id, t).catch(() => {});
 }, 600);
 
 function goView(v) {
-  if (!VIEWS[v]) v = 'yo';
+  if (!VIEWS[v]) v = 'historial';
+  if (S.ed && v !== 'diario') quitarEditor();
   if (S.view === 'diario') saveDraft.flush();
-  S.view = v;
+  S.view = v; document.body.dataset.vista = v;
   $$('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + v));
   $$('.navbtn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
   $('#topTitle').textContent = VIEWS[v][0]; $('#topSub').textContent = VIEWS[v][1];
-  try { history.replaceState(history.state && history.state.lb ? history.state : null, '', '#' + v); } catch (e) {}
+  try { history.replaceState(history.state && (history.state.lb || history.state.ed) && S.view === 'diario' ? history.state : null, '', '#' + v); } catch (e) {}
   window.scrollTo(0, 0);
   renderLive();
   if (v === 'diario') loadDay(S.sel);
@@ -2675,7 +3003,7 @@ async function persistApi() {
 async function saveEntry(id) {
   const c = cardOf(id), e = getE(id); if (!c || !e) return;
   saveDraft.flush();
-  await setText(id, $('.en-text', c).value).catch(() => {});
+  await setText(id, textoDe(c)).catch(() => {});
   const cur = getE(id);
   if (!isWritten(cur) && !cur.mood) { toast('Escribe algo o agrega una foto antes de guardar.'); return; }
   setOpen(c, false); updateSummary(c, cur);
@@ -2684,7 +3012,7 @@ async function saveEntry(id) {
 }
 
 function bind() {
-  $$('.navbtn').forEach(b => b.addEventListener('click', () => goView(b.dataset.view)));
+  $$('.navbtn').forEach(b => b.addEventListener('click', () => { if (b.dataset.view === 'diario') selectDay(S.today); goView(b.dataset.view); if (b.dataset.view === 'historial') alFinalDelCalendario(); }));
   $('#syncChip').addEventListener('click', () => { if (configured()) syncNow(true); else goView('config'); });
 
   $('#yoQuests').addEventListener('click', ev => {
@@ -2693,17 +3021,18 @@ function bind() {
     if (a === 'pill') setPill(S.today, !getDay(S.today).pill);
     else if (a === 'mis') toggleMision(S.today, q.dataset.id);
     else if (a === 'meal') { selectDay(S.today); goView('diario'); const t = $('#mealText'); if (t) t.focus(); }
+    else if (a === 'write') nuevaEntrada();
     else {
       selectDay(S.today); goView('diario');
       const cards = $$('#entries .entry'), last = cards[cards.length - 1];
-      if (last) { if (a === 'write') $('.en-text', last).focus(); else $('.en-file', last).click(); }
+      if (last) $('.en-file', last).click();
     }
   });
   bindMis();
   bindStories();
   setupKeyboard();
   $('#yoWeek').addEventListener('click', ev => { const b = ev.target.closest('button[data-d]'); if (b) setPill(b.dataset.d, !getDay(b.dataset.d).pill); });
-  $('#yoMem').addEventListener('click', ev => { const b = ev.target.closest('.mem'); if (b) { selectDay(b.dataset.d, b.dataset.id); goView('diario'); } });
+  $('#yoMem').addEventListener('click', ev => { const b = ev.target.closest('.mem'); if (b) abrirEditor(b.dataset.id); });
 
   $('#calPrev').addEventListener('click', () => { S.calM--; if (S.calM < 0) { S.calM = 11; S.calY--; } renderCalendar(); });
   $('#calNext').addEventListener('click', () => { S.calM++; if (S.calM > 11) { S.calM = 0; S.calY++; } renderCalendar(); });
@@ -2724,6 +3053,7 @@ function bind() {
   const box = $('#entries'), idOf = el => { const c = el.closest('.entry'); return c && c.dataset.id; };
   box.addEventListener('click', ev => {
     const id = idOf(ev.target); if (!id) return;
+    const ef = ev.target.closest('[data-ef]'); if (ef) { accionEditor(ef.dataset.ef, id); return; }
     const sum = ev.target.closest('.en-sum');
     if (sum) { const c = sum.closest('.entry'); setOpen(c, c.classList.contains('collapsed')); return; }
     if (ev.target.closest('.en-save')) { saveEntry(id); return; }
@@ -2746,13 +3076,14 @@ function bind() {
     const ta = ev.target.closest('.en-text'); if (!ta) return;
     const id = idOf(ta);
     if (S.draftId && S.draftId !== id) saveDraft.flush();
-    S.draftId = id; S.draftText = ta.value; autoGrow(ta);
+    S.draftId = id; S.draftText = textoDe(ta.closest('.entry')); autoGrow(ta);
     $('.en-words', ta.closest('.entry')).textContent = `${words(ta.value)} palabras`;
     renderSaveState('… escribiendo');
     if (ta.value.length > MAX_TEXTO) $('.en-state', ta.closest('.entry')).textContent = '⚠ Demasiado largo para sincronizar';
     updateSummary(ta.closest('.entry'), getE(id));
     saveDraft();
   });
+  box.addEventListener('pointerdown', ev => { if (ev.target.closest('[data-ef=undo],[data-ef=redo]')) ev.preventDefault(); });   // no perder el cursor
   box.addEventListener('focusout', ev => { if (ev.target.closest('.en-text')) saveDraft.flush(); });
   box.addEventListener('paste', ev => {
     const ta = ev.target.closest('.en-text'); if (!ta) return;
@@ -2761,13 +3092,14 @@ function bind() {
   });
   box.addEventListener('change', async ev => {
     const t = ev.target, id = idOf(t); if (!id) return;
-    if (t.matches('.en-file, .en-cam')) { const fs = Array.from(t.files || []); t.value = ''; addFiles(id, fs); return; }
+    if (t.matches('.en-file, .en-cam')) { const fs = Array.from(t.files || []); t.value = ''; await addFiles(id, fs); const c = cardOf(id); if (c && c.dataset.dia) setText(id, textoDe(c)); return; }
     if (t.matches('.en-time, .en-date')) {
       const c = t.closest('.entry'), date = $('.en-date', c).value, hhmm = $('.en-time', c).value;
       if (!date || !hhmm) { renderEditorMeta(); return; }
       saveDraft.flush();
       await setWhen(id, date, hhmm);
-      if (date !== S.sel) {
+      if (date !== S.sel && S.ed === id) loadDay(date);
+      else if (date !== S.sel) {
         renderDay();
         toast(`Entrada movida al ${fmtShort(date)}`, { label: 'Ir allí', fn: () => selectDay(date, id) });
       } else renderDay(id);
@@ -2788,12 +3120,9 @@ function bind() {
 
   let hq = null;
   $('#histQ').addEventListener('input', ev => { clearTimeout(hq); hq = setTimeout(() => { S.hist.q = ev.target.value; S.hist.limit = 30; renderHistorial(); }, 200); });
-  $('#histFilter').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { S.hist.filter = b.dataset.f; S.hist.limit = 30; renderHistorial(); } });
-  $('#histMode').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { S.hist.mode = b.dataset.m; S.hist.limit = 30; renderHistorial(); } });
   $('#histMore').addEventListener('click', () => { S.hist.limit += 30; renderHistorial(); });
   $('#histTags').addEventListener('click', ev => { const b = ev.target.closest('button[data-tag]'); if (b) { S.hist.tag = S.hist.tag === b.dataset.tag ? '' : b.dataset.tag; S.hist.limit = 30; renderHistorial(); } });
-  $('#histBody').addEventListener('click', ev => { const c = ev.target.closest('.hcard'); if (c) { selectDay(c.dataset.d, c.dataset.id); goView('diario'); } });
-  $('#histBody').addEventListener('keydown', ev => { if (ev.key === 'Enter') { const c = ev.target.closest('.hcard'); if (c) { selectDay(c.dataset.d, c.dataset.id); goView('diario'); } } });
+  bindLinea();
 
   /* ajustes */
   const seg = (sel, key, parse = x => x) => $(sel).addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; S.cfg[key] = parse(b.dataset.v); saveCfg(); applyTheme(); renderConfig(); renderLive(); });
@@ -2876,7 +3205,7 @@ function bind() {
   let sx = null;
   $('#lbStage').addEventListener('touchstart', ev => { sx = ev.touches[0].clientX; }, { passive: true });
   $('#lbStage').addEventListener('touchend', ev => { if (sx == null) return; const dx = ev.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) lbStep(dx < 0 ? 1 : -1); }, { passive: true });
-  window.addEventListener('popstate', () => { closeLightbox(true); closeStories(true); const f = ST.alCerrar; ST.alCerrar = null; if (f) f(); });
+  window.addEventListener('popstate', () => { if (S.ed && !(history.state && history.state.ed)) volverDelEditor(); closeLightbox(true); closeStories(true); const f = ST.alCerrar; ST.alCerrar = null; if (f) f(); });
 
   document.addEventListener('keydown', ev => {
     if (ST.open) {
@@ -2885,8 +3214,10 @@ function bind() {
       return;
     }
     if (LB.open) { if (ev.key === 'Escape') closeLightbox(); else if (ev.key === 'ArrowLeft') lbStep(-1); else if (ev.key === 'ArrowRight') lbStep(1); return; }
+    if ($('#hoja').open) return;
+    if (S.ed && ev.key === 'Escape') { cerrarEditor(); return; }
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') { ev.preventDefault(); if (S.view === 'diario') $('#saveBtn').click(); else syncNow(true); return; }
-    if (ev.altKey && S.view === 'diario' && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) { ev.preventDefault(); selectDay(addDays(S.sel, ev.key === 'ArrowLeft' ? -1 : 1)); }
+    if (ev.altKey && !S.ed && S.view === 'diario' && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) { ev.preventDefault(); selectDay(addDays(S.sel, ev.key === 'ArrowLeft' ? -1 : 1)); }
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveDraft.flush(); else { tick(); scheduleSync(300); hubProgramar(500); } });
   window.addEventListener('pagehide', () => saveDraft.flush());
@@ -2969,7 +3300,8 @@ async function init() {
   const saved = await dbGet('meta', 'config');
   S.cfg = { ...DEF_CFG, ...(saved || {}) };
   if (saved && !saved.mode && (saved.theme === 'dark' || saved.theme === 'light')) S.cfg.mode = saved.theme;   // config de la versión anterior
-  if (!['dorado', 'arcano', 'bosque', 'sakura'].includes(S.cfg.accent)) S.cfg.accent = 'dorado';
+  if (!S.cfg.ui13) { S.cfg.ui13 = true; S.cfg.accent = 'noche'; }   // una sola vez: el rediseño estrena su tema (se cambia en Ajustes)
+  if (!['noche', 'dorado', 'arcano', 'bosque', 'sakura'].includes(S.cfg.accent)) S.cfg.accent = 'noche';
   if (!S.cfg.device) S.cfg.device = uid();
   await saveCfg();
   const sy = await dbGet('meta', 'sync');
@@ -2990,13 +3322,13 @@ async function init() {
   S.today = todayKey(); S.sel = S.today;
   purgeEmpty();
   S.idx = buildIndex(S.entries, S.days); S.stats = computeStats(S.entries, S.days, S.today);
-  applyTheme(); bind(); bindClaude();
+  applyTheme(); pintarIconos(document); bind(); bindClaude();
   goView((location.hash || '').slice(1));
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
   if (configured()) setTimeout(() => syncNow(), 700);
   if (hubOn()) setTimeout(() => hubSync(), 1200);
   setInterval(tick, 30000);
-  window.__dv = { S, syncNow, goView, selectDay, exportAll, importFile, getBlob, pendingCount, newEntry, setText, setMood, setWhen, setPill, deleteEntry, addFiles, removeMedia, ensureBlob, dayEntries, getDay, refreshDerived, hubSync, hubMarcarTodo, addComida, delComida, comidasDia, misionesHub };   // para depurar en la consola
+  window.__dv = { S, abrirEditor, cerrarEditor, syncNow, goView, selectDay, exportAll, importFile, getBlob, pendingCount, newEntry, setText, setMood, setWhen, setPill, deleteEntry, addFiles, removeMedia, ensureBlob, dayEntries, getDay, refreshDerived, hubSync, hubMarcarTodo, addComida, delComida, comidasDia, misionesHub };   // para depurar en la consola
 }
 init().catch(err => {
   console.error(err);
