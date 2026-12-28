@@ -224,6 +224,10 @@ code{font-family:var(--ff-mono);font-size:.85em;background:var(--panel2);padding
 .tagc{display:inline-block;font-size:.72rem;font-weight:700;padding:.1rem .5rem;border-radius:999px;background:color-mix(in srgb,var(--accent) 18%,var(--panel2));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));color:var(--text)}
 .ed-date b{display:block;font-family:var(--ff-head);font-size:1.05rem;line-height:1.2}
 .mood-row{display:flex;align-items:center;gap:.4rem;margin-bottom:.7rem}
+.en-sug{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:-.1rem 0 .7rem;padding:.5rem .7rem;border-radius:12px;border:1px dashed color-mix(in srgb,var(--accent) 50%,var(--border));font-size:.88rem;line-height:1.4}
+.en-sug[hidden]{display:none}
+.en-sug span{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}
+.en-sug .btn{min-height:44px;flex:1}
 .mood-row .muted{margin-right:.3rem;font-size:.82rem}
 .mood-row button{width:44px;height:44px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);font-size:1.4rem;filter:grayscale(.9);opacity:.65}
 .mood-row button[aria-checked="true"]{filter:none;opacity:1;border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
@@ -908,6 +912,7 @@ const ACHIEVEMENTS = [
 
 /* ═══════════════ persistencia y cambios ═══════════════ */
 const saveCfg = () => dbPut('meta', 'config', S.cfg);
+S.claude = { sug: {}, no: [], t: 0 };   // sug: id → {animo, motivo} · no: descartadas por avisar al servidor · t: última consulta
 const saveSyncMeta = () => dbPut('meta', 'sync', { cursor: S.sync.cursor, lastOk: S.sync.lastOk });
 
 function onStorageError(err) {
@@ -1102,6 +1107,7 @@ async function syncNow(manual = false) {
     await uploadPending();
     await pushDirty();
     await pullAll();
+    await claudeSync(manual);
     S.sync.lastOk = Date.now(); await saveSyncMeta(); ok = true;
     setSync(pendingCount() ? 'pending' : 'ok');
   } catch (err) {
@@ -1201,6 +1207,28 @@ async function pullAll() {
     if (!res.more) break;
   }
   if (changed.dates.size) afterRemote(changed);
+}
+/* Sugerencias de ánimo: Claude las anota en la hoja «claude» y aquí solo se muestran. El ánimo cambia únicamente si tocas «Usar». */
+const saveClaude = () => dbPut('meta', 'claude', { sug: S.claude.sug, no: S.claude.no }).catch(onStorageError);
+/** La sugerencia vigente de una entrada, o null (si ya le pusiste ánimo, manda el tuyo). */
+function sugerencia(e) { return (e && !e.del && !e.mood && isWritten(e) && S.claude.sug[e.id]) || null; }
+/** Trae las sugerencias y avisa cuáles descartaste. Es un extra: si falla, la sincronización del diario sigue igual. */
+async function claudeSync(ya = false) {
+  const C = S.claude;
+  if (!ya && !C.no.length && Date.now() - C.t < 600000) return;
+  const enviadas = C.no.slice();
+  try {
+    const r = await api('sugerencias', { descartadas: enviadas });
+    C.t = Date.now(); C.no = C.no.filter(id => !enviadas.includes(id)); C.sug = {};
+    for (const s of r.sugerencias || []) if (s && s.id && MOODS[s.animo] && !C.no.includes(s.id)) C.sug[s.id] = { animo: s.animo, motivo: String(s.motivo || '') };
+    await saveClaude();
+    if (S.view === 'diario') renderEditorMeta();
+  } catch (err) { C.t = Date.now(); }   // por ejemplo, el Code.gs anterior, que no conoce esta acción
+}
+function descartarSug(id) {
+  if (!S.claude.sug[id]) return;
+  delete S.claude.sug[id]; S.claude.no.push(id);
+  saveClaude(); renderEditorMeta(); scheduleSync();
 }
 function afterRemote(changed) {
   refreshDerived();
@@ -2017,7 +2045,10 @@ function setOpen(c, open, persist = true) {
 }
 function updateSummary(c, e) {
   $('.en-st', c).textContent = fmtTime(e.at);
-  $('.en-sm', c).textContent = MOODS[e.mood] || '';
+  const sug = sugerencia(e);
+  $('.en-sm', c).textContent = MOODS[e.mood] || (sug ? '🤖' : '');
+  $('.en-sug', c).hidden = !sug;
+  if (sug) $('.en-sug span', c).textContent = `🤖 Claude sugiere ${MOODS[sug.animo]}${sug.motivo ? ' · ' + sug.motivo : ''}`;
   const ta = $('.en-text', c), t = (ta ? ta.value : e.text).replace(/\s+/g, ' ').trim();
   $('.en-snip', c).textContent = t ? t.slice(0, 90) + (t.length > 90 ? '…' : '') : 'Entrada vacía';
   $('.en-snip', c).classList.toggle('empty', !t);
@@ -2044,6 +2075,7 @@ function buildEntryCard(e) {
       <button type="button" role="radio" data-m="4" aria-label="Bien" aria-checked="false">🙂</button>
       <button type="button" role="radio" data-m="5" aria-label="Muy bien" aria-checked="false">😄</button>
     </div>
+    <div class="en-sug" hidden><span></span><button type="button" class="btn en-sug-si">Usar</button><button type="button" class="btn en-sug-no">No</button></div>
     <textarea class="en-text" placeholder="¿Qué pasó? (escribe #tema para agrupar tus entradas)" spellcheck="true" aria-label="Texto de la entrada"></textarea>
     <div class="ed-meta"><span class="en-words"></span></div>
     <div class="media-bar">
@@ -2633,6 +2665,8 @@ function bind() {
     if (ev.target.closest('.en-save')) { saveEntry(id); return; }
     const mb = ev.target.closest('.mood-row button[data-m]');
     if (mb) { const m = Number(mb.dataset.m), e = getE(id); setMood(id, e && e.mood === m ? 0 : m); return; }
+    if (ev.target.closest('.en-sug-si')) { const s = sugerencia(getE(id)); if (s) setMood(id, s.animo); return; }
+    if (ev.target.closest('.en-sug-no')) { descartarSug(id); return; }
     if (ev.target.closest('.en-del')) {
       const e = getE(id);
       if (e && (isWritten(e) || e.mood) && !confirm('¿Eliminar esta entrada y sus fotos o videos? No se puede deshacer.')) return;
@@ -2876,6 +2910,8 @@ async function init() {
   await saveCfg();
   const sy = await dbGet('meta', 'sync');
   if (sy) { S.sync.cursor = sy.cursor || 0; S.sync.lastOk = sy.lastOk || 0; }
+  const cl = await dbGet('meta', 'claude');
+  if (cl) { S.claude.sug = cl.sug || {}; S.claude.no = cl.no || []; }
   const vs = await dbGet('meta', 'stories');
   if (vs && Array.isArray(vs.anios)) ST.vistas = vs;
   const hb = await dbGet('meta', 'hub');
