@@ -98,3 +98,19 @@ test('con el Code.gs anterior todo sincroniza igual', { skip: VIEJO ? false : 'f
   const s = servidor(VIEJO), p = await dispositivo(t, s); await escribir(p, 'hola');
   assert.ok(await sync(p)); assert.equal(await p.evaluate(() => __dv.S.sync.state), 'ok'); assert.equal(s.hoja('registros').d.length, 2);
 });
+
+test('Ajustes → Claude: dice qué falta, lista lo pendiente y lleva a la entrada', { skip: skip || (VIEJO ? false : 'falta CODE_GS_VIEJO') }, async t => {
+  const v = await dispositivo(t, servidor(VIEJO)); await v.evaluate(() => __dv.goView('config'));
+  await v.click('#clBuscar'); await v.waitForFunction(() => /Falta instalar/.test(document.querySelector('#clEstado').textContent));
+  const s = servidor(NUEVO), p = await dispositivo(t, s), id = await escribir(p, 'Tarde de juegos');
+  await p.evaluate(() => __dv.goView('config')); await p.click('#clBuscar');
+  await p.waitForFunction(() => /No hay sugerencias/.test(document.querySelector('#clEstado').textContent));
+  s.hoja('claude').d.push([id, 5, 'Se te nota feliz']); await p.click('#clBuscar'); await p.waitForSelector('.cl-it');
+  assert.match(await p.textContent('#clEstado'), /1 sugerencia por revisar/); assert.match(await p.textContent('.cl-it'), /😄.*Tarde de juegos/);
+  if (process.env.CAPTURAS) await p.locator('#cfgClaude').screenshot({ path: path.join(process.env.CAPTURAS, 'panel.png') });
+  await p.click('.cl-it'); await card(p, id).locator('.en-sug-si').click(); await card(p, id).locator('.en-sug').waitFor({ state: 'hidden' });
+  assert.equal(await animo(p, id), 5);
+  await p.context().grantPermissions(['clipboard-read', 'clipboard-write']); await p.evaluate(() => __dv.goView('config')); await p.click('#clCopiar');
+  await p.waitForSelector('.toast'); assert.match(await p.evaluate(() => navigator.clipboard.readText()), /SOLO LEER/);
+  assert.equal('diario-vida-' + await p.textContent('#cfgVersion'), fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8').match(/CACHE = '(.+?)'/)[1]);
+});

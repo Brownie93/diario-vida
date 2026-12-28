@@ -228,6 +228,9 @@ code{font-family:var(--ff-mono);font-size:.85em;background:var(--panel2);padding
 .en-sug[hidden]{display:none}
 .en-sug span{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}
 .en-sug .btn{min-height:44px;flex:1}
+.cl-estado{margin:.8rem 0;font-weight:600;font-size:.92rem;line-height:1.45}
+.cl-it{display:flex;width:100%;gap:.6rem;align-items:center;text-align:left;min-height:48px;padding:.5rem .7rem;margin-bottom:.45rem;border-radius:12px;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-size:.88rem}
+.cl-it span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mood-row .muted{margin-right:.3rem;font-size:.82rem}
 .mood-row button{width:44px;height:44px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);font-size:1.4rem;filter:grayscale(.9);opacity:.65}
 .mood-row button[aria-checked="true"]{filter:none;opacity:1;border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
@@ -548,6 +551,14 @@ body.typing{padding-bottom:0}
             <div class="muted sm" id="cfgSyncInfo" style="margin-top:.7rem"></div>
           </div>
 
+          <div class="card span2" id="cfgClaude">
+            <h2>🤖 Claude</h2>
+            <div class="desc">Claude lee tu planilla y sugiere el ánimo de tus entradas. Tú decides: nada cambia hasta que tocas «Usar». Las conversaciones y consejos te llegan en tu chat con Claude, no aquí.</div>
+            <div class="cl-estado" id="clEstado" role="status"></div>
+            <div id="clLista"></div>
+            <div class="actions"><button class="btn primary" id="clBuscar" type="button">Buscar sugerencias</button><button class="btn" id="clCopiar" type="button">Copiar mensaje para Claude</button></div>
+          </div>
+
           <div class="card span2">
             <h2>Ecosistema (Hub)</h2>
             <details>
@@ -568,6 +579,7 @@ body.typing{padding-bottom:0}
           <div class="card wide">
             <h2>Datos y respaldo</h2>
             <div class="row"><div><div class="lbl">Espacio en este dispositivo</div><div class="desc" id="cfgStorage">—</div></div><button class="btn sm" id="cfgPersist">Proteger de borrado</button></div>
+            <div class="row"><div class="lbl">Versión de la app</div><div class="desc" id="cfgVersion"></div></div>
             <div class="row"><div><div class="lbl">Exportar todo</div><div class="desc">Un .zip con tus textos, comidas y misiones (entries.json) y tus fotos/videos en carpetas. Se puede abrir en cualquier computador.</div></div><button class="btn" id="cfgExport">Exportar .zip</button></div>
             <div class="row"><div><div class="lbl">Importar</div><div class="desc">Acepta el .zip de esta versión y los .json de la versión anterior. Se combina con lo que ya tienes.</div></div><label class="btn" for="cfgImportFile">Importar…</label><input type="file" id="cfgImportFile" accept=".zip,.json,application/zip,application/json" hidden></div>
           </div>
@@ -912,7 +924,7 @@ const ACHIEVEMENTS = [
 
 /* ═══════════════ persistencia y cambios ═══════════════ */
 const saveCfg = () => dbPut('meta', 'config', S.cfg);
-S.claude = { sug: {}, no: [], t: 0 };   // sug: id → {animo, motivo} · no: descartadas por avisar al servidor · t: última consulta
+S.claude = { sug: {}, no: [], t: 0, ok: 0, err: null };   // sug: id → {animo, motivo} · no: descartadas por avisar al servidor · t: última consulta · ok: última que resultó
 const saveSyncMeta = () => dbPut('meta', 'sync', { cursor: S.sync.cursor, lastOk: S.sync.lastOk });
 
 function onStorageError(err) {
@@ -1209,7 +1221,8 @@ async function pullAll() {
   if (changed.dates.size) afterRemote(changed);
 }
 /* Sugerencias de ánimo: Claude las anota en la hoja «claude» y aquí solo se muestran. El ánimo cambia únicamente si tocas «Usar». */
-const saveClaude = () => dbPut('meta', 'claude', { sug: S.claude.sug, no: S.claude.no }).catch(onStorageError);
+const VERSION = 'v12';   // subirla junto con CACHE en sw.js
+const saveClaude = () => dbPut('meta', 'claude', { sug: S.claude.sug, no: S.claude.no, ok: S.claude.ok }).catch(onStorageError);
 /** La sugerencia vigente de una entrada, o null (si ya le pusiste ánimo, manda el tuyo). */
 function sugerencia(e) { return (e && !e.del && !e.mood && isWritten(e) && S.claude.sug[e.id]) || null; }
 /** Trae las sugerencias y avisa cuáles descartaste. Es un extra: si falla, la sincronización del diario sigue igual. */
@@ -1219,11 +1232,61 @@ async function claudeSync(ya = false) {
   const enviadas = C.no.slice();
   try {
     const r = await api('sugerencias', { descartadas: enviadas });
-    C.t = Date.now(); C.no = C.no.filter(id => !enviadas.includes(id)); C.sug = {};
+    C.t = C.ok = Date.now(); C.err = null; C.no = C.no.filter(id => !enviadas.includes(id)); C.sug = {};
     for (const s of r.sugerencias || []) if (s && s.id && MOODS[s.animo] && !C.no.includes(s.id)) C.sug[s.id] = { animo: s.animo, motivo: String(s.motivo || '') };
     await saveClaude();
     if (S.view === 'diario') renderEditorMeta();
-  } catch (err) { C.t = Date.now(); }   // por ejemplo, el Code.gs anterior, que no conoce esta acción
+  } catch (err) { C.t = Date.now(); C.err = err; }   // por ejemplo, el Code.gs anterior, que no conoce esta acción
+  if (S.view === 'config') renderClaude();
+}
+const MSG_CLAUDE = `Esta es la planilla de mi diario personal: [PEGA AQUÍ EL ENLACE]
+
+Hoja "registros": SOLO LEER. Nunca edites, borres ni agregues nada ahí.
+Mis entradas son las filas con tipo "e" y borrado = FALSE.
+Hoja "claude": aquí sí puedes agregar filas al final. No cambies las existentes.
+
+1. Primero confirma que ves ambas hojas y dime la fecha de mi última entrada. No escribas nada todavía.
+2. Cada día, después de las 19:00, revisa mis entradas de los últimos 7 días.
+   Si una tiene texto, su animo es 0 y su id no está en "claude", agrega una fila:
+   - id: copiado exacto de "registros"
+   - animo: 1 muy mal, 2 mal, 3 normal, 4 bien, 5 muy bien
+   - motivo: máximo 12 palabras, amable
+   - descartada: vacía
+   Si no está claro cómo me sentía, no sugieras nada.
+3. Ese mismo rato, hazme como máximo UNA pregunta o consejo breve sobre algo que escribí.
+4. Los domingos, resume mi semana: ánimo, patrones y algo que hice bien.
+5. Si no escribí nada, no me regañes ni insistas.
+6. Antes de guardar algo delicado en tu memoria, pregúntame.
+7. No menciones mi diario en chats de trabajo.`;
+/** Tarjeta «Claude» de Ajustes: dice qué falta y lista las sugerencias por revisar. */
+function renderClaude() {
+  const C = S.claude, l = Object.keys(C.sug).map(getE).filter(sugerencia).sort((a, b) => b.at - a.at);
+  $('#clEstado').textContent = !configured() ? 'Primero conecta la sincronización, en la tarjeta de más arriba.'
+    : C.err && C.err.code === 'accion' ? '⚠ Falta instalar el Code.gs nuevo: pégalo en Apps Script, guarda y publica una «Nueva versión» de la implementación.'
+    : C.err ? '⚠ No se pudo consultar: ' + C.err.message
+    : !C.ok ? 'Aún no se ha consultado. Toca «Buscar sugerencias».'
+    : l.length ? `✓ Conectado · ${l.length} ${plural(l.length, 'sugerencia', 'sugerencias')} por revisar:`
+    : '✓ Conectado · No hay sugerencias por revisar. Aparecerán aquí y en cada entrada cuando Claude las anote.';
+  const box = $('#clLista'); box.textContent = '';
+  for (const e of l.slice(0, 20)) {
+    const b = document.createElement('button'), t = document.createElement('span'); b.type = 'button'; b.className = 'cl-it'; b.dataset.id = e.id;
+    t.textContent = `${fmtShort(e.date)} · ${e.text.replace(/\s+/g, ' ').trim().slice(0, 80) || '📷'}`; b.append(MOODS[C.sug[e.id].animo], t); box.append(b);
+  }
+  $('#clBuscar').disabled = !configured();
+}
+function bindClaude() {
+  $('#clBuscar').addEventListener('click', async ev => {
+    const b = ev.currentTarget; b.disabled = true; $('#clEstado').textContent = 'Buscando…';
+    await syncNow(); await claudeSync(true); renderClaude();
+  });
+  $('#clCopiar').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(MSG_CLAUDE); toast('Copiado. Pégalo en tu chat con Claude y pon el enlace de tu planilla.'); }
+    catch (e) { toast('No se pudo copiar en este navegador.'); }
+  });
+  $('#clLista').addEventListener('click', ev => {
+    const b = ev.target.closest('.cl-it'), e = b && getE(b.dataset.id); if (!e) return;
+    goView('diario'); selectDay(e.date, e.id);
+  });
 }
 function descartarSug(id) {
   if (!S.claude.sug[id]) return;
@@ -2518,7 +2581,8 @@ function renderConfig() {
   if (!('Notification' in window)) { nb.hidden = true; }
   else { nb.textContent = Notification.permission === 'granted' ? 'Activadas ✓' : Notification.permission === 'denied' ? 'Bloqueadas' : 'Activar'; nb.disabled = Notification.permission !== 'default'; }
   $('#cfgHubUrl').value = c.hubUrl || ''; $('#cfgHubKey').value = c.hubKey || '';
-  renderSyncInfo(); renderHubInfo(); renderStorage();
+  $('#cfgVersion').textContent = VERSION;
+  renderSyncInfo(); renderHubInfo(); renderStorage(); renderClaude();
 }
 
 /* ═══════════════ visor (lightbox) ═══════════════ */
@@ -2911,7 +2975,7 @@ async function init() {
   const sy = await dbGet('meta', 'sync');
   if (sy) { S.sync.cursor = sy.cursor || 0; S.sync.lastOk = sy.lastOk || 0; }
   const cl = await dbGet('meta', 'claude');
-  if (cl) { S.claude.sug = cl.sug || {}; S.claude.no = cl.no || []; }
+  if (cl) { S.claude.sug = cl.sug || {}; S.claude.no = cl.no || []; S.claude.ok = cl.ok || 0; }
   const vs = await dbGet('meta', 'stories');
   if (vs && Array.isArray(vs.anios)) ST.vistas = vs;
   const hb = await dbGet('meta', 'hub');
@@ -2926,7 +2990,7 @@ async function init() {
   S.today = todayKey(); S.sel = S.today;
   purgeEmpty();
   S.idx = buildIndex(S.entries, S.days); S.stats = computeStats(S.entries, S.days, S.today);
-  applyTheme(); bind();
+  applyTheme(); bind(); bindClaude();
   goView((location.hash || '').slice(1));
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
   if (configured()) setTimeout(() => syncNow(), 700);
