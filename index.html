@@ -339,6 +339,53 @@ body.typing .rail{display:none}
 body.typing{padding-bottom:0}
 .quest.auto .qt small{color:var(--dim)}
 
+/* ── stories ── */
+.st-row{display:flex;gap:.9rem;overflow-x:auto;padding:.2rem .1rem .9rem;scrollbar-width:none}
+.st-row::-webkit-scrollbar{display:none}
+.st-ring{flex:none;width:76px;background:none;border:0;padding:0;text-align:center;font-size:.72rem;line-height:1.25}
+.st-ring b{display:block;font-weight:700}.st-ring small{color:var(--dim);font-size:.68rem}
+.st-hex{display:block;width:72px;height:78px;margin:0 auto .3rem;padding:3px;background:linear-gradient(150deg,var(--accent),var(--accent2));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.st-ring.vista .st-hex{background:var(--border)}
+.st-hex>span{display:grid;place-items:center;width:100%;height:100%;background:var(--panel2);clip-path:inherit;font-size:1.7rem;overflow:hidden;box-shadow:inset 0 0 0 2px var(--panel)}
+.st-hex img{width:100%;height:100%;object-fit:cover;grid-area:1/1}
+#stories{position:fixed;inset:0;z-index:100;display:none;place-items:center;background:#08090d;color:#f3f0e8;--sa:color-mix(in srgb,var(--accent) 55%,#fff)}
+#stories.open{display:grid}
+.st-box{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(130% 70% at 85% 0,color-mix(in srgb,var(--accent) 48%,#12141c),transparent),radial-gradient(110% 60% at 0 100%,color-mix(in srgb,var(--accent2) 38%,#12141c),transparent),#12141c}
+.st-stage{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.st-stage>*{pointer-events:none}
+.st-bg,.st-media{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.st-bg{object-fit:cover;filter:blur(26px) brightness(.45);transform:scale(1.15)}
+.st-txt{position:absolute;left:1.3rem;right:1.3rem;top:6.5rem;bottom:5.6rem;display:flex;flex-direction:column;justify-content:center}
+.st-txt p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:1.02rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:13;overflow:hidden}
+.st-txt.m p{font-size:1.2rem;-webkit-line-clamp:11}.st-txt.s p{font-size:1.5rem;-webkit-line-clamp:9}
+.st-txt.foto{top:auto;bottom:0;left:0;right:0;padding:4rem 1.3rem calc(5.4rem + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.82) 45%)}
+.st-txt.foto p{font-size:1.02rem;-webkit-line-clamp:5}
+.st-msg{position:absolute;inset:0;display:grid;place-items:center;padding:2rem;text-align:center;font-size:.9rem;opacity:.85}
+.st-top{position:absolute;left:0;right:0;top:0;padding:calc(.7rem + env(safe-area-inset-top)) .8rem 1.8rem;background:linear-gradient(rgba(0,0,0,.6),transparent);pointer-events:none}
+.st-top button{pointer-events:auto}
+.st-bars{display:flex;gap:4px;margin-bottom:.6rem}
+.st-bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.st-bars i::after{content:"";display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0)}
+.st-bars i.ya::after{transform:none}
+.st-bars i.on::after{animation:st-avance var(--dur,6s) linear forwards}
+#stories.pausa .st-bars i.on::after{animation-play-state:paused}
+@keyframes st-avance{to{transform:none}}
+.st-head{display:flex;align-items:center;gap:.4rem}
+.st-head>div{flex:1;min-width:0;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.st-head b{font-family:var(--ff-head);letter-spacing:.03em;color:var(--sa)}
+.st-head .mismo{font-size:.68rem;font-weight:700;background:var(--sa);color:#1b1408;border-radius:999px;padding:.12rem .5rem;margin-left:.45rem;text-shadow:none;white-space:nowrap}
+.st-head span.f{display:block;font-size:.8rem}
+.st-btn{background:rgba(0,0,0,.35);border:0;color:#fff;border-radius:10px;width:44px;height:44px;font-size:1rem;flex:none}
+.st-foot{position:absolute;left:0;right:0;bottom:0;padding:0 1rem calc(1.2rem + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
+.st-foot button{pointer-events:auto;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;min-height:44px;padding:.5rem 1.2rem;font-size:.88rem;font-weight:700}
+.st-nav{display:none}
+@media (min-width:760px) and (min-height:520px){
+  .st-box{width:min(430px,56vh);height:min(94vh,860px);border-radius:18px}
+  .st-nav{display:block;position:absolute;top:50%;margin-top:-22px;left:calc(50% - min(215px,28vh) - 64px);background:rgba(255,255,255,.14)}
+  .st-nav.sig{left:auto;right:calc(50% - min(215px,28vh) - 64px)}
+}
+@media (prefers-reduced-motion:reduce){.st-bars i.on::after{animation:none!important;transform:none}}
+
 </style>
 </head>
 <body>
@@ -361,6 +408,7 @@ body.typing{padding-bottom:0}
     <main>
       <!-- ═════ YO ═════ -->
       <section class="view active" id="view-yo">
+        <div class="st-row" id="stRow" role="group" aria-label="Recuerdos de estas fechas en años anteriores" hidden></div>
         <div class="yo-grid">
           <div class="card" id="yoHero"></div>
           <div class="card"><h2>Misiones de hoy</h2><div id="yoQuests"></div>
@@ -529,6 +577,16 @@ body.typing{padding-bottom:0}
   <div class="lb-top"><span id="lbTitle" class="sm"></span><button class="lb-btn" id="lbClose" aria-label="Cerrar">✕</button></div>
   <div class="lb-stage" id="lbStage"></div>
   <div class="lb-bot"><button class="lb-btn" id="lbSave" title="Descargar">⬇ Descargar</button><button class="lb-btn" id="lbDel" title="Quitar de la entrada">🗑 Quitar</button></div>
+</div>
+<div id="stories" role="dialog" aria-modal="true" aria-label="Recuerdos de años anteriores">
+  <div class="st-box">
+    <div class="st-stage" id="stStage"></div>
+    <div class="st-top"><div class="st-bars" id="stBars" aria-hidden="true"></div>
+      <div class="st-head"><div><b id="stWhen"></b><span class="mismo" id="stMismo" hidden>Mismo día</span><span class="f" id="stDate"></span></div>
+        <button class="st-btn" id="stSound" hidden></button><button class="st-btn" id="stPause"></button><button class="st-btn" id="stClose" aria-label="Cerrar">✕</button></div></div>
+    <div class="st-foot"><button id="stOpen" type="button"></button></div>
+  </div>
+  <button class="st-btn st-nav" id="stPrev" aria-label="Anterior">‹</button><button class="st-btn st-nav sig" id="stNext" aria-label="Siguiente">›</button>
 </div>
 <div id="toasts" aria-live="polite"></div>
 
@@ -1865,6 +1923,7 @@ function renderYo() {
   heat.innerHTML = `<div class="g">${cells}</div>`;
   heat.scrollLeft = heat.scrollWidth;
 
+  renderStoriesRow();
   const mem = sameDayOtherYears(S.today, true);
   $('#yoMemCard').hidden = !mem.length;
   renderMemList($('#yoMem'), mem, S.today, 4);
@@ -2133,6 +2192,182 @@ function renderDayMem() {
   renderMemList($('#edMem'), list, S.sel, 6);
 }
 
+/* ═══════════════ STORIES: estas fechas en años anteriores ═══════════════
+ * Un hexágono por año. Cada uno trae las entradas de ±ST_DIAS días alrededor de hoy (si hay muchas, las más cercanas).
+ * El avance lo lleva la animación CSS de la barra: con «reducir movimiento» activado no hay animación y se pasa a mano. */
+const ST_DIAS = 7, ST_MAX = 8, ST_FOTOS = 3;
+const ST = { open: false, grupos: [], g: 0, i: 0, gen: 0, urls: [], pausa: new Set(), sonido: false, alCerrar: null, foco: null, vistas: { dia: '', anios: [] }, rowSig: '', rowUrls: [] };
+
+/** [{ anio, hace, slides: [{ e, m, texto, mismo }], portada }], del año más reciente al más antiguo. */
+function storyGroups(hoy) {
+  const [Y, M, D] = hoy.split('-').map(Number), porAnio = new Map();
+  const centro = y => dayNum(`${y}-${pad(M)}-${pad(Math.min(D, new Date(y, M, 0).getDate()))}`);
+  for (const e of liveEntries()) {
+    if (!isWritten(e)) continue;
+    const n = dayNum(e.date), y0 = Number(e.date.slice(0, 4));
+    for (const y of [y0 - 1, y0, y0 + 1]) {       // a fin de año, «cerca» puede caer en el año vecino
+      const dist = Math.abs(n - centro(y));
+      if (y >= Y || dist > ST_DIAS) continue;
+      if (!porAnio.has(y)) porAnio.set(y, []);
+      porAnio.get(y).push({ e, dist });
+    }
+  }
+  return [...porAnio].sort((a, b) => b[0] - a[0]).map(([anio, l]) => {
+    l.sort((a, b) => a.dist - b.dist || byTime(a.e, b.e));
+    const conFoto = l.find(x => liveMedia(x.e).some(m => m.type !== 'video')), slides = [];
+    for (const { e, dist } of l.slice(0, ST_MAX).sort((a, b) => byTime(a.e, b.e))) {
+      const ms = liveMedia(e).slice(0, ST_FOTOS), base = { e, mismo: dist === 0 };
+      if (ms.length) ms.forEach((m, i) => slides.push({ ...base, m, texto: i ? '' : e.text.trim() }));
+      else slides.push({ ...base, m: null, texto: e.text.trim() });
+    }
+    return { anio, hace: Y - anio, slides, portada: conFoto ? liveMedia(conFoto.e).find(m => m.type !== 'video') : null, icono: MOODS[l[0].e.mood] || '📖' };
+  });
+}
+const haceAnios = n => `Hace ${n} ${plural(n, 'año', 'años')}`;
+const stVista = anio => ST.vistas.dia === S.today && ST.vistas.anios.includes(anio);
+
+function renderStoriesRow() {
+  const row = $('#stRow'), gs = storyGroups(S.today);
+  const sig = JSON.stringify([S.today, configured(), gs.map(g => [g.anio, stVista(g.anio), g.icono, g.slides.length, g.portada && [g.portada.id, g.portada.remoteId]])]);
+  if (sig === ST.rowSig) return;                  // YO se redibuja con cada cambio: no recargar las portadas si nada cambió
+  ST.rowSig = sig;
+  ST.rowUrls.forEach(u => URL.revokeObjectURL(u)); ST.rowUrls = [];
+  row.textContent = ''; row.hidden = !gs.length;
+  for (const g of gs) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'st-ring' + (stVista(g.anio) ? ' vista' : ''); b.dataset.y = g.anio;
+    b.setAttribute('aria-label', `${haceAnios(g.hace)}, ${g.anio}${stVista(g.anio) ? ', ya vista' : ''}`);
+    const h = document.createElement('span'); h.className = 'st-hex'; const c = document.createElement('span'); c.textContent = g.icono; h.append(c);
+    const t = document.createElement('b'); t.textContent = g.anio;
+    const s = document.createElement('small'); s.textContent = haceAnios(g.hace);
+    b.append(h, t, s); row.append(b);
+    if (g.portada) stBlob(g.portada).then(bl => {
+      if (!bl || ST.rowSig !== sig) return;
+      const u = URL.createObjectURL(bl), im = document.createElement('img'); ST.rowUrls.push(u); im.src = u; im.alt = ''; c.textContent = ''; c.append(im);
+    }).catch(() => {});
+  }
+}
+/** Archivo local o descargado. Los videos no se bajan solos: pueden pesar mucho. */
+async function stBlob(m) {
+  return await getBlob(m.id) || (m.type !== 'video' && m.remoteId && configured() ? ensureBlob(m) : null);
+}
+
+function stPausar(motivo, si) {
+  if (si) ST.pausa.add(motivo); else ST.pausa.delete(motivo);
+  const p = ST.pausa.size > 0, v = $('#stStage video'), b = $('#stPause'), mano = ST.pausa.has('boton');
+  $('#stories').classList.toggle('pausa', p);
+  b.textContent = mano ? '▶' : '❚❚'; b.setAttribute('aria-label', mano ? 'Continuar' : 'Pausar');
+  if (v) { if (p) v.pause(); else v.play().catch(() => {}); }
+}
+function openStories(anio) {
+  const gs = storyGroups(S.today), g = gs.findIndex(x => x.anio === anio);
+  if (g < 0 || ST.open) return;
+  Object.assign(ST, { open: true, grupos: gs, g, i: 0, sonido: false, alCerrar: null, foco: anio });
+  ST.pausa.clear();
+  $('#stories').classList.add('open'); $('.shell').inert = true; document.body.style.overflow = 'hidden';
+  try { history.pushState({ st: 1 }, ''); } catch (e) {}
+  showStory(); $('#stPause').focus({ preventScroll: true });
+}
+function stLimpiar() {
+  ST.gen++;
+  releaseMedia($('#stStage')); $('#stStage').textContent = '';
+  ST.urls.forEach(u => URL.revokeObjectURL(u)); ST.urls = [];
+}
+/** `despues`: qué hacer una vez cerrado (el «atrás» del navegador responde con retraso). */
+function closeStories(fromPop, despues) {
+  if (!ST.open) return;
+  ST.open = false; stLimpiar();
+  $('#stories').classList.remove('open'); $('.shell').inert = false; document.body.style.overflow = '';
+  if (S.view === 'yo') { renderStoriesRow(); const r = $(`.st-ring[data-y="${ST.foco}"]`); if (r && !despues) r.focus({ preventScroll: true }); }
+  if (!fromPop && history.state && history.state.st) { ST.alCerrar = despues || null; history.back(); }
+  else if (despues) despues();
+}
+function stepStory(d) {
+  if (!ST.open) return;
+  const n = ST.i + d;
+  if (n >= 0 && n < ST.grupos[ST.g].slides.length) { ST.i = n; showStory(); return; }
+  stepYear(d, d < 0);
+}
+function stepYear(d, alFinal) {
+  const g = ST.g + d;
+  if (g >= ST.grupos.length) { closeStories(); return; }
+  if (g < 0) { ST.i = 0; showStory(); return; }
+  ST.g = g; ST.i = alFinal ? ST.grupos[g].slides.length - 1 : 0; ST.foco = ST.grupos[g].anio;
+  showStory();
+}
+async function showStory() {
+  stLimpiar();
+  const gen = ST.gen, g = ST.grupos[ST.g], s = g.slides[ST.i], stage = $('#stStage'), bars = $('#stBars');
+  ST.pausa.delete('carga'); ST.pausa.delete('toque');
+  $('#stWhen').textContent = haceAnios(g.hace); $('#stMismo').hidden = !s.mismo;
+  $('#stDate').textContent = `${fmtShort(s.e.date)} · ${fmtTime(s.e.at)}${MOODS[s.e.mood] ? ' ' + MOODS[s.e.mood] : ''}`;
+  $('#stSound').hidden = true; $('#stOpen').textContent = 'Abrir en el diario';
+  bars.textContent = '';
+  g.slides.forEach((_, i) => { const b = document.createElement('i'); if (i < ST.i) b.className = 'ya'; bars.append(b); });
+  if (s.texto) {
+    const t = document.createElement('div'), p = document.createElement('p'), n = s.texto.length;
+    t.className = 'st-txt' + (s.m ? ' foto' : n <= 140 ? ' s' : n <= 380 ? ' m' : ''); p.textContent = s.texto; t.append(p); stage.append(t);
+    if (p.scrollHeight > p.clientHeight + 2) $('#stOpen').textContent = 'Leer completa';
+  }
+  if (ST.i === g.slides.length - 1 && !stVista(g.anio)) {
+    if (ST.vistas.dia !== S.today) ST.vistas = { dia: S.today, anios: [] };
+    ST.vistas.anios.push(g.anio); dbPut('meta', 'stories', ST.vistas).catch(() => {});
+  }
+  const arrancar = seg => { const b = bars.children[ST.i]; b.style.setProperty('--dur', seg + 's'); b.className = 'on'; stPausar('carga', false); };
+  const segTexto = Math.min(18, 5 + words(s.texto.slice(0, 700)) * 0.28);   // tiempo según lo que hay para leer
+  if (!s.m) { arrancar(segTexto); return; }
+
+  stPausar('carga', true);
+  const msg = document.createElement('div'); msg.className = 'st-msg'; stage.prepend(msg);
+  const espera = setTimeout(() => { msg.textContent = 'Cargando…'; }, 250);
+  let blob = null;
+  try { blob = await stBlob(s.m); } catch (e) { /* se avisa abajo */ }
+  clearTimeout(espera);
+  if (gen !== ST.gen) return;                     // ya se pasó a otra
+  if (!blob) { msg.textContent = s.m.type === 'video' ? '🎬 Este video no está descargado aquí. Ábrelo en el diario para verlo.' : '📷 Esta foto no está disponible en este dispositivo.'; arrancar(segTexto); return; }
+  msg.remove();
+  const url = URL.createObjectURL(blob); ST.urls.push(url);
+  if (s.m.type === 'video') {
+    const v = document.createElement('video'); v.className = 'st-media'; v.playsInline = true; v.loop = true; v.muted = !ST.sonido;
+    v.onloadedmetadata = () => { if (gen === ST.gen) arrancar(Math.max(4, Math.min(30, v.duration || 8), s.texto ? segTexto : 0)); };
+    v.onerror = () => { if (gen === ST.gen) arrancar(segTexto); };
+    v.src = url; stage.prepend(v); stSonido();
+  } else {
+    const bg = document.createElement('img'), im = document.createElement('img'); bg.className = 'st-bg'; im.className = 'st-media'; bg.alt = im.alt = '';
+    im.onload = im.onerror = () => { if (gen === ST.gen) arrancar(segTexto); };
+    bg.src = im.src = url; stage.prepend(bg, im);
+  }
+}
+function stSonido() {
+  const v = $('#stStage video'), b = $('#stSound');
+  b.hidden = !v; if (v) v.muted = !ST.sonido;
+  b.textContent = ST.sonido ? '🔊' : '🔇'; b.setAttribute('aria-label', ST.sonido ? 'Silenciar' : 'Activar sonido');
+}
+function bindStories() {
+  $('#stRow').addEventListener('click', ev => { const b = ev.target.closest('.st-ring'); if (b) openStories(Number(b.dataset.y)); });
+  $('#stBars').addEventListener('animationend', () => stepStory(1));
+  $('#stClose').addEventListener('click', () => closeStories());
+  $('#stPause').addEventListener('click', () => stPausar('boton', !ST.pausa.has('boton')));
+  $('#stSound').addEventListener('click', () => { ST.sonido = !ST.sonido; stSonido(); });
+  $('#stPrev').addEventListener('click', () => stepStory(-1));
+  $('#stNext').addEventListener('click', () => stepStory(1));
+  $('#stories').addEventListener('click', ev => { if (ev.target.id === 'stories') closeStories(); });
+  $('#stOpen').addEventListener('click', () => { const e = ST.grupos[ST.g].slides[ST.i].e; closeStories(false, () => { selectDay(e.date, e.id); goView('diario'); }); });
+  // tocar: izquierda = anterior, resto = siguiente · mantener: pausa · deslizar: otro año · hacia abajo: cerrar
+  const st = $('#stStage'); let t = null;
+  st.addEventListener('contextmenu', ev => ev.preventDefault());
+  st.addEventListener('pointerdown', ev => { if (ev.button || t) return; t = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, h: Date.now() }; try { st.setPointerCapture(ev.pointerId); } catch (e) {} stPausar('toque', true); });
+  st.addEventListener('pointercancel', ev => { if (t && ev.pointerId === t.id) { t = null; stPausar('toque', false); } });
+  st.addEventListener('pointerup', ev => {
+    if (!t || ev.pointerId !== t.id) return;
+    const dx = ev.clientX - t.x, dy = ev.clientY - t.y, ms = Date.now() - t.h, r = st.getBoundingClientRect();
+    t = null; stPausar('toque', false);
+    if (dy > 80 && dy > Math.abs(dx)) closeStories();
+    else if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) stepYear(dx < 0 ? 1 : -1);
+    else if (ms < 350 && Math.hypot(dx, dy) < 12) stepStory(ev.clientX - r.left < r.width / 3 ? -1 : 1);
+  });
+  document.addEventListener('visibilitychange', () => { if (ST.open) stPausar('oculta', document.visibilityState === 'hidden'); });
+}
+
 /* ═══════════════ HISTORIAL ═══════════════ */
 let histUrls = [], histGen = 0;
 function snippetNodes(text, q) {
@@ -2369,6 +2604,7 @@ function bind() {
     }
   });
   bindMis();
+  bindStories();
   setupKeyboard();
   $('#yoWeek').addEventListener('click', ev => { const b = ev.target.closest('button[data-d]'); if (b) setPill(b.dataset.d, !getDay(b.dataset.d).pill); });
   $('#yoMem').addEventListener('click', ev => { const b = ev.target.closest('.mem'); if (b) { selectDay(b.dataset.d, b.dataset.id); goView('diario'); } });
@@ -2542,9 +2778,14 @@ function bind() {
   let sx = null;
   $('#lbStage').addEventListener('touchstart', ev => { sx = ev.touches[0].clientX; }, { passive: true });
   $('#lbStage').addEventListener('touchend', ev => { if (sx == null) return; const dx = ev.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) lbStep(dx < 0 ? 1 : -1); }, { passive: true });
-  window.addEventListener('popstate', () => closeLightbox(true));
+  window.addEventListener('popstate', () => { closeLightbox(true); closeStories(true); const f = ST.alCerrar; ST.alCerrar = null; if (f) f(); });
 
   document.addEventListener('keydown', ev => {
+    if (ST.open) {
+      if (ev.key === 'Escape') closeStories(); else if (ev.key === 'ArrowLeft') stepStory(-1); else if (ev.key === 'ArrowRight') stepStory(1);
+      else if (ev.key === ' ' && !(ev.target.closest && ev.target.closest('button'))) { ev.preventDefault(); $('#stPause').click(); }
+      return;
+    }
     if (LB.open) { if (ev.key === 'Escape') closeLightbox(); else if (ev.key === 'ArrowLeft') lbStep(-1); else if (ev.key === 'ArrowRight') lbStep(1); return; }
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') { ev.preventDefault(); if (S.view === 'diario') $('#saveBtn').click(); else syncNow(true); return; }
     if (ev.altKey && S.view === 'diario' && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) { ev.preventDefault(); selectDay(addDays(S.sel, ev.key === 'ArrowLeft' ? -1 : 1)); }
@@ -2635,6 +2876,8 @@ async function init() {
   await saveCfg();
   const sy = await dbGet('meta', 'sync');
   if (sy) { S.sync.cursor = sy.cursor || 0; S.sync.lastOk = sy.lastOk || 0; }
+  const vs = await dbGet('meta', 'stories');
+  if (vs && Array.isArray(vs.anios)) ST.vistas = vs;
   const hb = await dbGet('meta', 'hub');
   if (hb) Object.assign(S.hub, { cursor: hb.cursor || 0, lastOk: hb.lastOk || 0, sucias: new Set(hb.sucias || []), dias: hb.dias || {}, comidas: hb.comidas || {}, bonus: hb.bonus || {}, previo: hb.previo || {}, curMis: hb.curMis || 0, mis: hb.mis && Array.isArray(hb.mis.defs) ? { defs: hb.mis.defs, hechas: hb.mis.hechas || {}, sembrado: !!hb.mis.sembrado } : { defs: [], hechas: {}, sembrado: false } });
   if (hb && !hb.previo) hubMigrar();
